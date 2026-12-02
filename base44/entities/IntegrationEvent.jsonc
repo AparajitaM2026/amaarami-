@@ -1,0 +1,100 @@
+{
+  "name": "IntegrationEvent",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "type": "string"
+    },
+    "capability": {
+      "type": "string",
+      "enum": [
+        "payments",
+        "video",
+        "drm",
+        "email",
+        "sms",
+        "whatsapp",
+        "push",
+        "geo",
+        "search",
+        "recommendations",
+        "analytics_events"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple",
+        "pink",
+        "yellow",
+        "green",
+        "blue",
+        "gray",
+        "purple",
+        "pink",
+        "yellow"
+      ]
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "external_id": {
+      "type": "string",
+      "description": "Idempotency key, unique per provider."
+    },
+    "payload": {
+      "type": "object"
+    },
+    "is_signature_valid": {
+      "type": "boolean"
+    },
+    "processing_status": {
+      "type": "string",
+      "enum": [
+        "received",
+        "processed",
+        "ignored_duplicate",
+        "failed"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "gray",
+        "red"
+      ]
+    },
+    "processed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "error_message": {
+      "type": "string"
+    },
+    "is_simulated": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "provider",
+    "event_type",
+    "external_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

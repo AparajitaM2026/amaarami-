@@ -1,0 +1,77 @@
+{
+  "name": "ShortDailyStat",
+  "type": "object",
+  "properties": {
+    "short_id": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "description": "YYYY-MM-DD in UTC."
+    },
+    "impressions": {
+      "type": "number",
+      "default": 0
+    },
+    "views": {
+      "type": "number",
+      "default": 0
+    },
+    "avg_watch_pct": {
+      "type": "number",
+      "default": 0
+    },
+    "completion_rate": {
+      "type": "number",
+      "default": 0
+    },
+    "likes": {
+      "type": "number",
+      "default": 0
+    },
+    "shares": {
+      "type": "number",
+      "default": 0
+    },
+    "full_title_clicks": {
+      "type": "number",
+      "default": 0
+    },
+    "full_title_plays": {
+      "type": "number",
+      "default": 0
+    },
+    "cta_clicks": {
+      "type": "number",
+      "default": 0,
+      "description": "Originals: taps on the Short's own call to action."
+    },
+    "plans_clicks": {
+      "type": "number",
+      "default": 0,
+      "description": "Originals whose call to action is plans: subscribed-CTA taps from visitors."
+    }
+  },
+  "required": [
+    "short_id",
+    "date"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

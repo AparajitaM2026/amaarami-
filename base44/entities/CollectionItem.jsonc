@@ -1,0 +1,37 @@
+{
+  "name": "CollectionItem",
+  "type": "object",
+  "properties": {
+    "collection_id": {
+      "type": "string"
+    },
+    "title_id": {
+      "type": "string"
+    },
+    "sort_order": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "collection_id",
+    "title_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

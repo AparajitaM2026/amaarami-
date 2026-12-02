@@ -1,0 +1,46 @@
+{
+  "name": "Broadcast dispatch",
+  "description": "Every 15 minutes, sends any announcement whose scheduled time has passed, so a scheduled broadcast goes out without waiting for the nightly run.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/15 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "broadcast_dispatch",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "dispatch_due_broadcasts": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/cron/broadcast-dispatch",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Dispatch due broadcasts",
+            "description": "Sends every announcement that is scheduled and due"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "name": "Licensor",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "contact_name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "contact_email": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "country": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 code."
+    },
+    "contract_ref": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "royalty_model": {
+      "type": "string",
+      "enum": [
+        "flat_fee",
+        "revenue_share",
+        "minimum_guarantee"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ],
+      "default": "flat_fee"
+    },
+    "royalty_rate_bps": {
+      "type": "number",
+      "description": "Basis points, e.g. 1250 = 12.5%."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

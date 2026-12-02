@@ -1,0 +1,46 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "licence_expiry_check",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_licence_expiry": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/cron/licence-expiry-check",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Check licence expiry",
+            "description": "Emails staff about windows ending in 30, 7 and 1 days"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Every day, warns rights staff about licence windows ending in 30, 7 and 1 days, and reports published titles with no active window. Nothing is unpublished automatically.",
+  "name": "Licence expiry check",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 6 * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Calcutta",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

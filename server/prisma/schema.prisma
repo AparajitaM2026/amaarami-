@@ -1,0 +1,338 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String    @id @default(uuid())
+  email              String    @unique
+  password_hash      String
+  role               String    @default("user") // admin, user
+  user_type          String    @default("subscriber") // subscriber, staff
+  status             String    @default("active") // active, suspended, deleted
+  phone              String?
+  phone_verified     Boolean   @default(false)
+  preferred_language String    @default("en")
+  country            String?   @default("IN")
+  market_code        String?   @default("IN")
+  account_id         String?
+  last_login_at      DateTime?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+
+  account            Account?  @relation(fields: [account_id], references: [id])
+
+  @@index([email])
+}
+
+model Account {
+  id                String         @id @default(uuid())
+  owner_user_id     String
+  billing_entity_id String?
+  country           String?        @default("IN")
+  market_code       String?        @default("IN")
+  currency          String?        @default("INR")
+  status            String         @default("active") // active, suspended, closed
+  created_at        DateTime       @default(now())
+  updated_at        DateTime       @updatedAt
+
+  users             User[]
+  profiles          Profile[]
+  subscriptions     Subscription[]
+  transactions      Transaction[]
+}
+
+model Profile {
+  id                  String             @id @default(uuid())
+  account_id          String
+  name                String
+  avatar_id           String?
+  avatar_url          String?
+  is_kids             Boolean            @default(false)
+  maturity_rating_id  String?
+  pin_hash            String?
+  ui_language         String             @default("en")
+  audio_language      String?
+  subtitle_language   String?
+  autoplay_next       Boolean            @default(true)
+  autoplay_previews   Boolean            @default(true)
+  is_primary          Boolean            @default(false)
+  is_archived         Boolean            @default(false)
+  created_at          DateTime           @default(now())
+  updated_at          DateTime           @updatedAt
+
+  account             Account            @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  watchlist           WatchlistItem[]
+  playback_progress   PlaybackProgress[]
+
+  @@index([account_id])
+}
+
+model Title {
+  id                     String              @id @default(uuid())
+  type                   String              // movie, series
+  slug                   String              @unique
+  original_title         String
+  release_year           Int?
+  runtime_min            Int?
+  maturity_rating_id     String?
+  original_language_code String?             @default("en")
+  status                 String              @default("published") // draft, scheduled, published, archived
+  publish_at             DateTime?
+  video_asset_id         String?
+  trailer_asset_id       String?
+  hero_artwork_url       String?
+  poster_artwork_url     String?
+  thumbnail_artwork_url  String?
+  created_at             DateTime            @default(now())
+  updated_at             DateTime            @updatedAt
+
+  localizations          TitleLocalization[]
+  seasons                Season[]
+  genres                 TitleGenre[]
+  watchlist_items        WatchlistItem[]
+  playback_progress      PlaybackProgress[]
+  homepage_row_items     HomepageRowItem[]
+
+  @@index([slug])
+  @@index([type])
+  @@index([status])
+}
+
+model TitleLocalization {
+  id             String  @id @default(uuid())
+  title_id       String
+  language_code  String  @default("en")
+  title          String
+  synopsis_short String?
+  synopsis_long  String?
+
+  title_ref      Title   @relation(fields: [title_id], references: [id], onDelete: Cascade)
+
+  @@unique([title_id, language_code])
+}
+
+model Season {
+  id            String    @id @default(uuid())
+  title_id      String
+  season_number Int
+  title         String
+  synopsis      String?
+  status        String    @default("published")
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  title_ref     Title     @relation(fields: [title_id], references: [id], onDelete: Cascade)
+  episodes      Episode[]
+
+  @@unique([title_id, season_number])
+}
+
+model Episode {
+  id                String             @id @default(uuid())
+  season_id         String
+  episode_number    Int
+  title             String
+  synopsis          String?
+  runtime_min       Int?
+  video_asset_id    String?
+  thumbnail_url     String?
+  status            String             @default("published")
+  created_at        DateTime           @default(now())
+  updated_at        DateTime           @updatedAt
+
+  season_ref        Season             @relation(fields: [season_id], references: [id], onDelete: Cascade)
+  playback_progress PlaybackProgress[]
+
+  @@unique([season_id, episode_number])
+}
+
+model Genre {
+  id         String       @id @default(uuid())
+  slug       String       @unique
+  name       String
+  icon       String?
+  created_at DateTime     @default(now())
+
+  titles     TitleGenre[]
+}
+
+model TitleGenre {
+  id        String   @id @default(uuid())
+  title_id  String
+  genre_id  String
+
+  title     Title    @relation(fields: [title_id], references: [id], onDelete: Cascade)
+  genre     Genre    @relation(fields: [genre_id], references: [id], onDelete: Cascade)
+
+  @@unique([title_id, genre_id])
+}
+
+model VideoAsset {
+  id           String   @id @default(uuid())
+  provider     String   @default("r2") // r2, s3, external
+  asset_key    String?
+  playback_url String   // HLS m3u8 or MP4 URL
+  duration_sec Int?     @default(0)
+  status       String   @default("ready") // processing, ready, failed
+  resolution   String?  @default("1080p")
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+}
+
+model Short {
+  id             String    @id @default(uuid())
+  title          String
+  description    String?
+  video_asset_id String?
+  playback_url   String
+  thumbnail_url  String?
+  duration_sec   Int       @default(0)
+  status         String    @default("published")
+  likes_count    Int       @default(0)
+  views_count    Int       @default(0)
+  publish_at     DateTime? @default(now())
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+}
+
+model LiveChannel {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  logo_url    String?
+  stream_url  String   // HLS live stream m3u8
+  is_active   Boolean  @default(true)
+  epg_enabled Boolean  @default(false)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Plan {
+  id                     String      @id @default(uuid())
+  slug                   String      @unique
+  name                   String
+  description            String?
+  is_active              Boolean     @default(true)
+  max_profiles           Int         @default(4)
+  max_concurrent_streams Int         @default(2)
+  has_ads                Boolean     @default(false)
+  max_resolution         String      @default("1080p")
+  created_at             DateTime    @default(now())
+  updated_at             DateTime    @updatedAt
+
+  prices                 PlanPrice[]
+}
+
+model PlanPrice {
+  id            String         @id @default(uuid())
+  plan_id       String
+  market_code   String         @default("IN")
+  currency      String         @default("INR")
+  interval      String         @default("month") // month, year
+  price_amount  Float          @default(0)
+  is_active     Boolean        @default(true)
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+
+  plan          Plan           @relation(fields: [plan_id], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id                     String      @id @default(uuid())
+  account_id             String
+  plan_price_id          String
+  status                 String      @default("active") // active, trialing, past_due, canceled
+  current_period_start   DateTime    @default(now())
+  current_period_end     DateTime
+  cancel_at_period_end   Boolean     @default(false)
+  created_at             DateTime    @default(now())
+  updated_at             DateTime    @updatedAt
+
+  account                Account     @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  plan_price             PlanPrice   @relation(fields: [plan_price_id], references: [id])
+  transactions           Transaction[]
+}
+
+model Transaction {
+  id              String        @id @default(uuid())
+  account_id      String
+  subscription_id String?
+  amount          Float
+  currency        String        @default("INR")
+  status          String        @default("success") // success, pending, failed, refunded
+  provider        String        @default("manual") // razorpay, stripe, simulator
+  provider_tx_id  String?
+  created_at      DateTime      @default(now())
+
+  account         Account       @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  subscription    Subscription? @relation(fields: [subscription_id], references: [id])
+}
+
+model WatchlistItem {
+  id         String   @id @default(uuid())
+  profile_id String
+  title_id   String
+  created_at DateTime @default(now())
+
+  profile    Profile  @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+  title      Title    @relation(fields: [title_id], references: [id], onDelete: Cascade)
+
+  @@unique([profile_id, title_id])
+}
+
+model PlaybackProgress {
+  id           String   @id @default(uuid())
+  profile_id   String
+  title_id     String
+  episode_id   String?
+  position_sec Int      @default(0)
+  duration_sec Int      @default(0)
+  completed    Boolean  @default(false)
+  updated_at   DateTime @updatedAt
+
+  profile      Profile  @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+  title        Title    @relation(fields: [title_id], references: [id], onDelete: Cascade)
+  episode      Episode? @relation(fields: [episode_id], references: [id])
+
+  @@unique([profile_id, title_id, episode_id])
+}
+
+model HomepageRow {
+  id         String            @id @default(uuid())
+  title      String
+  row_type   String            @default("carousel") // carousel, banner, hero, shorts, live
+  sort_order Int               @default(0)
+  is_active  Boolean           @default(true)
+  created_at DateTime          @default(now())
+
+  items      HomepageRowItem[]
+}
+
+model HomepageRowItem {
+  id         String      @id @default(uuid())
+  row_id     String
+  title_id   String
+  sort_order Int         @default(0)
+
+  row        HomepageRow @relation(fields: [row_id], references: [id], onDelete: Cascade)
+  title      Title       @relation(fields: [title_id], references: [id], onDelete: Cascade)
+
+  @@unique([row_id, title_id])
+}
+
+model SystemSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  value_type  String   @default("string") // string, number, boolean, json
+  description String?
+  is_public   Boolean  @default(false)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}

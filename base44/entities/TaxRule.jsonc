@@ -1,0 +1,52 @@
+{
+  "name": "TaxRule",
+  "type": "object",
+  "properties": {
+    "billing_entity_id": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 code. Empty = the entity's default rule."
+    },
+    "tax_name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "rate_bps": {
+      "type": "number",
+      "description": "Basis points, e.g. 1800 = 18%."
+    },
+    "applies_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "applies_to": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "billing_entity_id",
+    "tax_name",
+    "rate_bps"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

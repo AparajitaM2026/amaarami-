@@ -1,0 +1,52 @@
+{
+  "name": "ConsentRecord",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "consent_type": {
+      "type": "string",
+      "enum": [
+        "terms",
+        "privacy",
+        "marketing_email",
+        "marketing_sms"
+      ],
+      "enumColors": [
+        "gray",
+        "gray",
+        "blue",
+        "yellow"
+      ]
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "is_granted": {
+      "type": "boolean"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "user_id",
+    "consent_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": false,
+    "delete": false
+  }
+}

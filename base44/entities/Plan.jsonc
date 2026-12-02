@@ -1,0 +1,91 @@
+{
+  "name": "Plan",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Unique lowercase code, e.g. basic."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "tier_rank": {
+      "type": "number",
+      "description": "1 = lowest. A title's min_plan_tier is compared against it."
+    },
+    "max_profiles": {
+      "type": "number",
+      "default": 5
+    },
+    "max_streams": {
+      "type": "number",
+      "default": 1
+    },
+    "max_devices": {
+      "type": "number",
+      "default": 3
+    },
+    "max_quality": {
+      "type": "string",
+      "enum": [
+        "sd",
+        "hd",
+        "fhd",
+        "uhd"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "purple",
+        "green"
+      ],
+      "default": "hd"
+    },
+    "downloads_allowed": {
+      "type": "boolean",
+      "default": false
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "sort_order": {
+      "type": "number",
+      "description": "Ascending order in the admin table and on /plans."
+    },
+    "highlight_label": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "Optional badge on the plan card, e.g. Most popular. Also highlights the card border."
+    }
+  },
+  "required": [
+    "code",
+    "name",
+    "tier_rank"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

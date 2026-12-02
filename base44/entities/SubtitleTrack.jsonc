@@ -1,0 +1,71 @@
+{
+  "name": "SubtitleTrack",
+  "type": "object",
+  "properties": {
+    "video_asset_id": {
+      "type": "string",
+      "description": "Empty for a Short's own track."
+    },
+    "short_id": {
+      "type": "string",
+      "description": "Set when the track belongs to a Short instead of a video asset."
+    },
+    "language_code": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "subtitles",
+        "captions",
+        "sdh"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink"
+      ],
+      "default": "subtitles"
+    },
+    "file_key": {
+      "type": "string"
+    },
+    "file_url": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "default": "vtt"
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "default": "ready"
+    }
+  },
+  "required": [
+    "language_code",
+    "file_url"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

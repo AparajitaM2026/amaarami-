@@ -1,0 +1,70 @@
+{
+  "name": "ShortEvent",
+  "type": "object",
+  "properties": {
+    "short_id": {
+      "type": "string"
+    },
+    "profile_id": {
+      "type": "string"
+    },
+    "anonymous_id": {
+      "type": "string",
+      "description": "Random id kept in localStorage for signed-out visitors."
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "impression",
+        "view_3s",
+        "complete",
+        "like",
+        "unlike",
+        "share",
+        "full_title_click",
+        "remind_click",
+        "mute_toggle",
+        "cta_click",
+        "plans_click"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green",
+        "pink",
+        "yellow",
+        "purple",
+        "blue",
+        "yellow",
+        "gray",
+        "green",
+        "red"
+      ]
+    },
+    "watched_ms": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "short_id",
+    "event"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": false,
+    "delete": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    }
+  }
+}

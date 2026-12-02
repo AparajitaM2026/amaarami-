@@ -1,0 +1,44 @@
+{
+  "name": "Avatar",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "image_key": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "is_kids_safe": {
+      "type": "boolean",
+      "default": false
+    },
+    "sort_order": {
+      "type": "number"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

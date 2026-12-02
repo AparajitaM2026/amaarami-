@@ -1,0 +1,92 @@
+{
+  "name": "OutboundMessage",
+  "type": "object",
+  "properties": {
+    "channel": {
+      "type": "string",
+      "enum": [
+        "email",
+        "sms",
+        "push",
+        "in_app",
+        "whatsapp"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple",
+        "gray",
+        "green"
+      ]
+    },
+    "recipient": {
+      "type": "string"
+    },
+    "template_code": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object",
+      "description": "subject, body and variables."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "simulated",
+        "sent",
+        "failed"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "red"
+      ]
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_message_id": {
+      "type": "string"
+    },
+    "is_simulated": {
+      "type": "boolean",
+      "default": true
+    },
+    "account_id": {
+      "type": "string",
+      "description": "The account the message was sent for."
+    },
+    "reference_id": {
+      "type": "string",
+      "description": "Idempotency key: template key + invoice/ticket message id."
+    },
+    "broadcast_id": {
+      "type": "string",
+      "description": "Set when the message came from a MessageBroadcast."
+    }
+  },
+  "required": [
+    "channel",
+    "recipient"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

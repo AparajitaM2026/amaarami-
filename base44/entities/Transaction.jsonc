@@ -1,0 +1,94 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string"
+    },
+    "subscription_id": {
+      "type": "string"
+    },
+    "billing_entity_id": {
+      "type": "string"
+    },
+    "txn_type": {
+      "type": "string",
+      "enum": [
+        "charge",
+        "refund"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "default": "charge"
+    },
+    "amount_minor": {
+      "type": "number"
+    },
+    "tax_minor": {
+      "type": "number",
+      "default": 0
+    },
+    "currency": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "succeeded",
+        "failed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pending"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_txn_id": {
+      "type": "string"
+    },
+    "failure_reason": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "is_simulated": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "account_id",
+    "txn_type",
+    "amount_minor",
+    "currency",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

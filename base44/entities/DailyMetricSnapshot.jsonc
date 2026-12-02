@@ -1,0 +1,71 @@
+{
+  "name": "DailyMetricSnapshot",
+  "type": "object",
+  "properties": {
+    "snapshot_date": {
+      "type": "string",
+      "format": "date",
+      "description": "UTC day, YYYY-MM-DD."
+    },
+    "market_code": {
+      "type": "string"
+    },
+    "plan_id": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "active_subs": {
+      "type": "number",
+      "default": 0
+    },
+    "trials": {
+      "type": "number",
+      "default": 0
+    },
+    "new_subs": {
+      "type": "number",
+      "default": 0
+    },
+    "churned": {
+      "type": "number",
+      "default": 0
+    },
+    "mrr_minor": {
+      "type": "number",
+      "default": 0
+    },
+    "revenue_minor": {
+      "type": "number",
+      "default": 0
+    },
+    "includes_simulated": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "snapshot_date",
+    "market_code",
+    "currency"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

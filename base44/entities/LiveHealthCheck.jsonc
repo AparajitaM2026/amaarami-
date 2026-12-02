@@ -1,0 +1,74 @@
+{
+  "name": "LiveHealthCheck",
+  "type": "object",
+  "properties": {
+    "channel_id": {
+      "type": "string"
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "url_checked": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "backup"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow"
+      ]
+    },
+    "http_status": {
+      "type": "number"
+    },
+    "latency_ms": {
+      "type": "number"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "degraded",
+        "down"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 400
+    }
+  },
+  "required": [
+    "channel_id",
+    "checked_at",
+    "result"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    }
+  }
+}

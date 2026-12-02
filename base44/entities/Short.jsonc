@@ -1,0 +1,245 @@
+{
+  "name": "Short",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "language_id": {
+      "type": "string"
+    },
+    "short_type": {
+      "type": "string",
+      "enum": [
+        "clip",
+        "original"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "clip",
+      "description": "clip = cut from a catalogue title; original = standalone short-form content we own or license."
+    },
+    "linked_title_id": {
+      "type": "string",
+      "description": "Required when short_type is clip. Empty for originals."
+    },
+    "linked_episode_id": {
+      "type": "string"
+    },
+    "start_offset_sec": {
+      "type": "number",
+      "default": 0,
+      "description": "Where Watch full title starts playback."
+    },
+    "video_file": {
+      "type": "string",
+      "description": "Vertical MP4 URL (public storage)."
+    },
+    "video_asset_id": {
+      "type": "string",
+      "description": "Optional reuse of an existing VideoAsset instead of an upload."
+    },
+    "poster_image": {
+      "type": "string",
+      "description": "9:16 poster. Required."
+    },
+    "duration_sec": {
+      "type": "number"
+    },
+    "width": {
+      "type": "number"
+    },
+    "height": {
+      "type": "number"
+    },
+    "maturity_rating_id": {
+      "type": "string",
+      "description": "Required for originals. For a clip it defaults to the linked title's rating and may never be lower."
+    },
+    "rights_owner_id": {
+      "type": "string",
+      "description": "Originals only: Licensor we hold the rights from."
+    },
+    "rights_reference": {
+      "type": "string",
+      "maxLength": 160,
+      "description": "Originals only: contract or agreement reference."
+    },
+    "rights_start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Originals only: first day we may show it."
+    },
+    "rights_end": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Originals only: last day we may show it. Empty means no expiry."
+    },
+    "allowed_countries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Originals only. ISO codes; empty means every country."
+    },
+    "blocked_countries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Originals only. ISO codes."
+    },
+    "rights_confirmed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Originals only: the rights statement was confirmed before review."
+    },
+    "rights_confirmed_by": {
+      "type": "string"
+    },
+    "rights_confirmed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "genre_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Originals only: drives personalisation in the feed."
+    },
+    "tag_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "series_name": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Originals only: groups episodic shorts."
+    },
+    "episode_number": {
+      "type": "number",
+      "default": 0,
+      "description": "Originals only. 0 means not part of a numbered series."
+    },
+    "cta_type": {
+      "type": "string",
+      "enum": [
+        "none",
+        "title",
+        "collection",
+        "live_channel",
+        "plans"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "purple",
+        "green",
+        "yellow"
+      ],
+      "default": "none",
+      "description": "Originals only: internal call to action. No external URLs."
+    },
+    "cta_target_id": {
+      "type": "string"
+    },
+    "cta_label": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_review",
+        "published",
+        "archived"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "draft"
+    },
+    "publish_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false
+    },
+    "featured_rank": {
+      "type": "number",
+      "default": 0
+    },
+    "views": {
+      "type": "number",
+      "default": 0
+    },
+    "likes": {
+      "type": "number",
+      "default": 0
+    },
+    "shares": {
+      "type": "number",
+      "default": 0
+    },
+    "full_title_clicks": {
+      "type": "number",
+      "default": 0
+    },
+    "completions": {
+      "type": "number",
+      "default": 0
+    },
+    "created_by": {
+      "type": "string"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "published_by": {
+      "type": "string"
+    },
+    "rejection_reason": {
+      "type": "string",
+      "maxLength": 600
+    }
+  },
+  "required": [
+    "title",
+    "poster_image",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

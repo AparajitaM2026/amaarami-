@@ -1,0 +1,109 @@
+{
+  "name": "Coupon",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "Unique uppercase 4-20 letters/digits."
+    },
+    "coupon_type": {
+      "type": "string",
+      "enum": [
+        "percent",
+        "fixed",
+        "free_period"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple"
+      ],
+      "default": "percent"
+    },
+    "value": {
+      "type": "number",
+      "description": "Percent 1-100, fixed amount_minor, or free days."
+    },
+    "currency": {
+      "type": "string",
+      "description": "ISO 4217 code. Required for fixed."
+    },
+    "duration_cycles": {
+      "type": "number",
+      "default": 1,
+      "description": "1 = first payment only, 0 = every payment."
+    },
+    "max_redemptions": {
+      "type": "number",
+      "description": "Empty = unlimited."
+    },
+    "per_account_limit": {
+      "type": "number",
+      "default": 1
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_to": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "plan_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Plan codes. Empty means every plan."
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "PLAN_PERIOD values. Empty means every period."
+    },
+    "markets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Market codes. Empty means every market."
+    },
+    "is_first_time_only": {
+      "type": "boolean",
+      "default": false
+    },
+    "campaign_id": {
+      "type": "string"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "code",
+    "coupon_type",
+    "value"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "name": "ContentStatusHistory",
+  "type": "object",
+  "properties": {
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "title",
+        "season",
+        "episode",
+        "short"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "green"
+      ]
+    },
+    "entity_id": {
+      "type": "string"
+    },
+    "from_status": {
+      "type": "string"
+    },
+    "to_status": {
+      "type": "string"
+    },
+    "changed_by": {
+      "type": "string",
+      "description": "User id, or system for the publishing job."
+    },
+    "comment": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "entity_type",
+    "entity_id",
+    "to_status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": false,
+    "delete": false
+  }
+}

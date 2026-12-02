@@ -1,0 +1,64 @@
+{
+  "name": "SubscriptionEvent",
+  "type": "object",
+  "properties": {
+    "subscription_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "from_status": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "to_status": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "webhook",
+        "admin",
+        "system",
+        "simulator",
+        "user"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray",
+        "pink",
+        "green"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "subscription_id",
+    "event_type",
+    "source"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

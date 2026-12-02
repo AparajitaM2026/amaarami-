@@ -1,0 +1,2192 @@
+{
+  "markets": [
+    {
+      "id": "mkt_in",
+      "code": "IN",
+      "name": "India & South Asia",
+      "currency": "INR",
+      "billing_entity_id": "be_india",
+      "countries": [
+        "IN",
+        "BD",
+        "NP",
+        "LK",
+        "BT"
+      ],
+      "is_default": true,
+      "is_active": true,
+      "sort_order": 1
+    },
+    {
+      "id": "mkt_global",
+      "code": "GLOBAL",
+      "name": "Global (Rest of World)",
+      "currency": "USD",
+      "billing_entity_id": "be_global",
+      "countries": [
+        "US",
+        "CA",
+        "AU",
+        "SG",
+        "AE",
+        "MY"
+      ],
+      "is_default": false,
+      "is_active": true,
+      "sort_order": 2
+    },
+    {
+      "id": "mkt_uk",
+      "code": "UK",
+      "name": "United Kingdom & Europe",
+      "currency": "GBP",
+      "billing_entity_id": "be_uk",
+      "countries": [
+        "GB",
+        "IE",
+        "DE",
+        "FR"
+      ],
+      "is_default": false,
+      "is_active": true,
+      "sort_order": 3
+    },
+    {
+      "id": "mkt_43ee",
+      "code": "GLOBAL",
+      "name": "New Market",
+      "currency": "USD",
+      "billing_entity_id": "be_india",
+      "countries": [],
+      "is_default": false,
+      "is_active": true,
+      "sort_order": 0
+    }
+  ],
+  "tax_rules": [
+    {
+      "id": "tax_in",
+      "country_code": "IN",
+      "market_code": "IN",
+      "name": "GST (Goods & Services Tax)",
+      "rate_percent": 18,
+      "is_inclusive": true,
+      "tax_type": "GST"
+    },
+    {
+      "id": "tax_gb",
+      "country_code": "GB",
+      "market_code": "UK",
+      "name": "UK VAT",
+      "rate_percent": 20,
+      "is_inclusive": true,
+      "tax_type": "VAT"
+    },
+    {
+      "id": "tax_us",
+      "country_code": "US",
+      "market_code": "GLOBAL",
+      "name": "US Digital Sales Tax",
+      "rate_percent": 8.25,
+      "is_inclusive": false,
+      "tax_type": "SALES_TAX"
+    },
+    {
+      "id": "tax_ec831a",
+      "country_code": "IN",
+      "market_code": "IN",
+      "name": "Sales Tax",
+      "rate_percent": 0,
+      "is_inclusive": false,
+      "tax_type": "GST"
+    }
+  ],
+  "roles": [
+    {
+      "id": "role_super_admin",
+      "name": "Super Admin",
+      "slug": "super_admin",
+      "description": "Full operational control across all SVOD subsystems",
+      "is_system": true,
+      "user_count": 1,
+      "permissions": [
+        {
+          "module": "*",
+          "action": "*"
+        }
+      ]
+    },
+    {
+      "id": "role_content_manager",
+      "name": "Content Manager",
+      "slug": "content_manager",
+      "description": "Catalogue management, metadata authoring and publishing",
+      "is_system": true,
+      "user_count": 0,
+      "permissions": [
+        {
+          "module": "titles",
+          "action": "view"
+        },
+        {
+          "module": "titles",
+          "action": "edit"
+        },
+        {
+          "module": "titles",
+          "action": "create"
+        },
+        {
+          "module": "titles",
+          "action": "publish"
+        },
+        {
+          "module": "series",
+          "action": "edit"
+        },
+        {
+          "module": "video_assets",
+          "action": "view"
+        },
+        {
+          "module": "video_assets",
+          "action": "edit"
+        },
+        {
+          "module": "homepage_rows",
+          "action": "edit"
+        },
+        {
+          "module": "banners",
+          "action": "edit"
+        }
+      ]
+    },
+    {
+      "id": "role_content_reviewer",
+      "name": "Content Reviewer",
+      "slug": "content_reviewer",
+      "description": "Editorial review and legal clearance approval for media",
+      "is_system": true,
+      "user_count": 0,
+      "permissions": [
+        {
+          "module": "titles",
+          "action": "view"
+        },
+        {
+          "module": "rights",
+          "action": "view"
+        },
+        {
+          "module": "publishing",
+          "action": "view"
+        }
+      ]
+    },
+    {
+      "id": "role_finance_manager",
+      "name": "Finance Manager",
+      "slug": "finance_manager",
+      "description": "Billing entities, revenue reporting, refunds and tax configurations",
+      "is_system": true,
+      "user_count": 0,
+      "permissions": [
+        {
+          "module": "plans",
+          "action": "view"
+        },
+        {
+          "module": "plans",
+          "action": "edit"
+        },
+        {
+          "module": "subscriptions",
+          "action": "view"
+        },
+        {
+          "module": "transactions",
+          "action": "view"
+        },
+        {
+          "module": "invoices",
+          "action": "view"
+        },
+        {
+          "module": "refunds",
+          "action": "view"
+        },
+        {
+          "module": "refunds",
+          "action": "refund"
+        },
+        {
+          "module": "coupons",
+          "action": "edit"
+        },
+        {
+          "module": "reports",
+          "action": "view"
+        }
+      ]
+    },
+    {
+      "id": "role_support_agent",
+      "name": "Support Agent",
+      "slug": "support_agent",
+      "description": "Customer support ticket management with masked subscriber emails",
+      "is_system": true,
+      "user_count": 0,
+      "permissions": [
+        {
+          "module": "support_tickets",
+          "action": "view"
+        },
+        {
+          "module": "support_tickets",
+          "action": "edit"
+        },
+        {
+          "module": "canned_replies",
+          "action": "view"
+        },
+        {
+          "module": "subscribers",
+          "action": "view"
+        }
+      ]
+    },
+    {
+      "id": "role_analyst",
+      "name": "Analyst",
+      "slug": "analyst",
+      "description": "Read-only access to cohorts, retention KPIs and streaming analytics",
+      "is_system": true,
+      "user_count": 0,
+      "permissions": [
+        {
+          "module": "dashboard",
+          "action": "view"
+        },
+        {
+          "module": "analytics",
+          "action": "view"
+        },
+        {
+          "module": "reports",
+          "action": "view"
+        },
+        {
+          "module": "exports",
+          "action": "view"
+        }
+      ]
+    },
+    {
+      "id": "role_",
+      "name": "",
+      "slug": "",
+      "description": "",
+      "is_system": false,
+      "user_count": 0,
+      "permissions": []
+    }
+  ],
+  "staff_assignments": {
+    "undefined": {
+      "role_id": "role_super_admin",
+      "role_name": "Super Admin",
+      "updated_at": "2026-11-17T11:04:44.887Z"
+    }
+  },
+  "feature_flags": [
+    {
+      "key": "playback.4k_uhd",
+      "description": "Enable Ultra HD 4K adaptive HLS streaming bitrate ladder",
+      "is_enabled": true,
+      "markets": [],
+      "updated_at": "2026-11-16T07:49:08.888Z"
+    },
+    {
+      "key": "playback.hdr",
+      "description": "Dolby Vision & HDR10 high dynamic range colour grading profiles",
+      "is_enabled": true,
+      "markets": [
+        "IN",
+        "GLOBAL"
+      ],
+      "updated_at": "2026-11-16T07:49:08.889Z"
+    },
+    {
+      "key": "downloads.offline",
+      "description": "Permit offline encrypted DRM downloads in progressive web app & native apps",
+      "is_enabled": true,
+      "markets": [],
+      "updated_at": "2026-11-16T07:49:08.889Z"
+    },
+    {
+      "key": "social.watch_party",
+      "description": "Real-time synchronized group viewing room with WebRTC chat",
+      "is_enabled": true,
+      "markets": [],
+      "updated_at": "2026-11-16T07:49:08.889Z"
+    },
+    {
+      "key": "live.dvr",
+      "description": "Allow rewinding up to 4 hours of live linear broadcast streams",
+      "is_enabled": true,
+      "markets": [],
+      "updated_at": "2026-11-16T07:49:08.889Z"
+    },
+    {
+      "key": "auth.google_one_tap",
+      "description": "Display Google One-Tap floating credential chooser for guest visitors",
+      "is_enabled": true,
+      "markets": [],
+      "updated_at": "2026-11-16T07:49:08.889Z"
+    },
+    {
+      "description": "",
+      "is_enabled": false,
+      "markets": [],
+      "updated_at": "2026-11-17T11:04:26.230Z"
+    }
+  ],
+  "coupons": [
+    {
+      "id": "cpn_launch50",
+      "code": "LAUNCH50",
+      "description": "Special 50% discount on first month subscription",
+      "discount_type": "percent",
+      "discount_value": 50,
+      "max_redemptions": 1000,
+      "redemptions_count": 14,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true,
+      "applicable_plan_ids": []
+    },
+    {
+      "id": "cpn_binodanvip",
+      "code": "BINODANVIP",
+      "description": "100% complimentary VIP pass for partner creators",
+      "discount_type": "percent",
+      "discount_value": 100,
+      "max_redemptions": 100,
+      "redemptions_count": 5,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true,
+      "applicable_plan_ids": []
+    },
+    {
+      "id": "cpn_annual25",
+      "code": "ANNUAL25",
+      "description": "25% discount off the Annual Premium Super Saver plan",
+      "discount_type": "percent",
+      "discount_value": 25,
+      "max_redemptions": 500,
+      "redemptions_count": 29,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true,
+      "applicable_plan_ids": []
+    },
+    {
+      "id": "cpn_b4b8c3",
+      "code": "",
+      "description": "",
+      "discount_type": "percent",
+      "discount_value": 0,
+      "max_redemptions": 1000,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true,
+      "applicable_plan_ids": []
+    },
+    {
+      "id": "cpn_fdea6c",
+      "code": "PROMO-8CDC91",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_e770b9",
+      "code": "PROMO-C5D5EB",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_11d74b",
+      "code": "PROMO-2D3921",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_f4406f",
+      "code": "PROMO-0FBF10",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_8e16c6",
+      "code": "PROMO-13B5C6",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_06943e",
+      "code": "PROMO-D9A8FF",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_baab00",
+      "code": "PROMO-81B203",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_27724a",
+      "code": "PROMO-D46C18",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_36986c",
+      "code": "PROMO-5E4A82",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    },
+    {
+      "id": "cpn_3c10ab",
+      "code": "PROMO-EB8CC2",
+      "description": "Batch generated PROMO",
+      "discount_type": "percent",
+      "discount_value": 20,
+      "max_redemptions": 1,
+      "redemptions_count": 0,
+      "expires_at": "2027-12-31T23:59:59Z",
+      "is_active": true
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "cmp_festive",
+      "name": "Festive Season Super Premiere",
+      "slug": "festive-special",
+      "description": "Exclusive new movie premieres and series drops with flat discount",
+      "status": "active",
+      "badge_text": "FESTIVE PASS",
+      "start_date": "2026-10-01T00:00:00Z",
+      "end_date": "2027-01-15T23:59:59Z",
+      "coupon_code": "LAUNCH50",
+      "hero_headline": "Stream 500+ Blockbusters in 4K UHD",
+      "hero_subhead": "Unlimited movies, series, shorts and live channels.",
+      "cta_text": "Claim Festive Pass"
+    },
+    {
+      "id": "cmp_newyear",
+      "name": "New Year Annual Pass Promo",
+      "slug": "new-year-2027",
+      "description": "Celebrate with 12 months for the price of 8",
+      "status": "draft",
+      "badge_text": "NEW YEAR",
+      "start_date": "2026-12-20T00:00:00Z",
+      "end_date": "2027-01-31T23:59:59Z",
+      "coupon_code": "ANNUAL25",
+      "hero_headline": "Your Entire Entertainment Year Sorted",
+      "hero_subhead": "Save 25% on our top-tier annual subscription.",
+      "cta_text": "Get Annual Pass"
+    },
+    {
+      "id": "cmp_f35818",
+      "name": "New Campaign",
+      "slug": "promo-1794913458145",
+      "description": "",
+      "status": "active",
+      "badge_text": "OFFER",
+      "start_date": "2026-11-17T11:04:18.145Z",
+      "end_date": "2027-12-31T23:59:59Z",
+      "coupon_code": "LAUNCH50",
+      "hero_headline": "Streaming Special",
+      "hero_subhead": "",
+      "cta_text": "Claim Offer"
+    }
+  ],
+  "content_requests": [
+    {
+      "id": "cr_001",
+      "title": "Sonar Kella 4K Restored",
+      "requested_type": "movie",
+      "year": 1974,
+      "notes": "Satyajit Ray's iconic Feluda classic in remastered 4K UHD.",
+      "votes_count": 48,
+      "status": "under_review",
+      "linked_title_id": null,
+      "created_at": "2026-10-20T10:15:00Z"
+    },
+    {
+      "id": "cr_002",
+      "title": "Hirak Rajar Deshe",
+      "requested_type": "movie",
+      "year": 1980,
+      "notes": "Please add high quality audio and English subtitles.",
+      "votes_count": 36,
+      "status": "acquired",
+      "linked_title_id": null,
+      "created_at": "2026-10-22T14:30:00Z"
+    },
+    {
+      "id": "cr_003",
+      "title": "Feluda: Gangtokey Gondogol",
+      "requested_type": "series",
+      "year": 2024,
+      "notes": "The latest web-series adaptation with modern cinematic visuals.",
+      "votes_count": 29,
+      "status": "pending",
+      "linked_title_id": null,
+      "created_at": "2026-11-01T09:00:00Z"
+    }
+  ],
+  "canned_replies": [
+    {
+      "id": "cr_greet",
+      "shortcut": "hello",
+      "title": "Friendly Greeting",
+      "body": "Hello {{subscriber_name}},\n\nThank you for reaching out to BinodanPlus Customer Support! I would be delighted to assist you today.",
+      "category": "general",
+      "is_active": true
+    },
+    {
+      "id": "cr_troubleshoot",
+      "shortcut": "buffer",
+      "title": "Streaming & Buffering Troubleshooting",
+      "body": "Hello {{subscriber_name}},\n\nIf you are experiencing buffering or video playback interruption, please try the following steps:\n1. Restart your browser or app\n2. Clear browser cache and cookies\n3. Verify that your connection is at least 15 Mbps for Full HD or 25 Mbps for 4K UHD\n4. Disable any VPN or proxy services\n\nPlease let us know if the issue persists!",
+      "category": "playback",
+      "is_active": true
+    },
+    {
+      "id": "cr_refund",
+      "shortcut": "refund",
+      "title": "Refund Policy Explanation",
+      "body": "Hello {{subscriber_name}},\n\nWe have reviewed your request. Per our refund policy, transactions within 7 days with minimal streaming consumption qualify for a full reversal. Our finance team will process this to your original payment method in 3–5 business days.",
+      "category": "billing",
+      "is_active": true
+    }
+  ],
+  "help_categories": [
+    {
+      "id": "hc_getting_started",
+      "slug": "getting-started",
+      "name": "Getting Started",
+      "description": "Creating accounts, logging in, and setting up profiles",
+      "sort_order": 1,
+      "is_published": true
+    },
+    {
+      "id": "hc_billing",
+      "slug": "billing-and-subscriptions",
+      "name": "Billing & Subscriptions",
+      "description": "Plans, payments, coupons, invoices and refunds",
+      "sort_order": 2,
+      "is_published": true
+    },
+    {
+      "id": "hc_streaming",
+      "slug": "watching-and-devices",
+      "name": "Watching & Devices",
+      "description": "Supported devices, video quality, audio and subtitles",
+      "sort_order": 3,
+      "is_published": true
+    }
+  ],
+  "help_articles": [
+    {
+      "id": "ha_devices",
+      "category_id": "hc_streaming",
+      "slug": "supported-devices",
+      "title": "Supported Devices and Smart TVs",
+      "summary": "Overview of all web browsers, phones, tablets and Smart TVs supported by BinodanPlus.",
+      "body": "BinodanPlus supports streaming across modern web browsers (Chrome, Edge, Firefox, Safari), Android & iOS mobile devices, Android TV, Google TV, Apple TV, Amazon Fire TV Stick, Samsung Tizen OS, and LG webOS Smart TVs.",
+      "keywords": [
+        "smart tv",
+        "samsung",
+        "lg",
+        "android tv",
+        "devices",
+        "chromecast"
+      ],
+      "helpful_votes": 124,
+      "is_published": true,
+      "updated_at": "2026-11-16T07:49:08.889Z"
+    },
+    {
+      "id": "ha_billing",
+      "category_id": "hc_billing",
+      "slug": "manage-subscription",
+      "title": "How to manage, cancel or change your plan",
+      "summary": "Step-by-step instructions for upgrading or cancelling your subscription.",
+      "body": "You can change or cancel your subscription anytime by navigating to Account > Subscription. Your access remains active until the end of your current billing period.",
+      "keywords": [
+        "cancel",
+        "upgrade",
+        "billing",
+        "renew",
+        "change plan"
+      ],
+      "helpful_votes": 89,
+      "is_published": true,
+      "updated_at": "2026-11-16T07:49:08.889Z"
+    },
+    {
+      "id": "ha_audio_subs",
+      "category_id": "hc_streaming",
+      "slug": "switch-audio-and-subtitles",
+      "title": "Changing audio languages and subtitles",
+      "summary": "How to toggle Bengali, Hindi, and English audio or subtitle tracks in the player.",
+      "body": "While watching any movie or episode, click the Subtitles & Audio icon in the bottom player bar to switch tracks instantly without pausing playback.",
+      "keywords": [
+        "subtitles",
+        "audio",
+        "bengali",
+        "english",
+        "captions"
+      ],
+      "helpful_votes": 62,
+      "is_published": true,
+      "updated_at": "2026-11-16T07:49:08.889Z"
+    }
+  ],
+  "notification_templates": [
+    {
+      "id": "nt_welcome",
+      "code": "welcome_email",
+      "name": "Welcome Onboarding Email",
+      "channel": "email",
+      "subject": "Welcome to BinodanPlus, {{user_name}}!",
+      "body": "Hi {{user_name}},\n\nWelcome to BinodanPlus! Your entertainment universe is now unlocked. Start watching popular movies, exclusive series, live channels, and short videos across all your devices.",
+      "variables": [
+        "user_name",
+        "app_url"
+      ],
+      "is_active": true
+    },
+    {
+      "id": "nt_receipt",
+      "code": "payment_receipt",
+      "name": "Subscription Payment Receipt",
+      "channel": "email",
+      "subject": "Your BinodanPlus Receipt for {{plan_name}}",
+      "body": "Dear {{user_name}},\n\nThank you for your payment of {{amount}} for your {{plan_name}} subscription. Your next renewal date is {{renewal_date}}.",
+      "variables": [
+        "user_name",
+        "plan_name",
+        "amount",
+        "renewal_date",
+        "invoice_id"
+      ],
+      "is_active": true
+    },
+    {
+      "id": "nt_pw_reset",
+      "code": "password_reset",
+      "name": "Password Reset Code",
+      "channel": "email",
+      "subject": "BinodanPlus Security Code: {{otp_code}}",
+      "body": "Use the verification code {{otp_code}} to reset your password. This code will expire in 15 minutes.",
+      "variables": [
+        "otp_code",
+        "user_email"
+      ],
+      "is_active": true
+    }
+  ],
+  "broadcasts": [
+    {
+      "id": "bc_001",
+      "title": "Weekend Blockbuster Premiere Announcement",
+      "channel": "email",
+      "target_market": "",
+      "target_tier": "all",
+      "status": "sent",
+      "subject": "Streaming Tonight: New Exclusive Releases!",
+      "body": "Get ready for a movie marathon this weekend on BinodanPlus with 4K UHD streaming.",
+      "sent_at": "2026-11-10T12:00:00Z",
+      "recipients_count": 6,
+      "successful_count": 6,
+      "failed_count": 0
+    }
+  ],
+  "legal_documents": [
+    {
+      "id": "leg_tos",
+      "doc_type": "terms_of_service",
+      "market": "IN",
+      "language_code": "en",
+      "version": "2.1",
+      "title": "Terms of Service",
+      "body": "Welcome to BinodanPlus. By accessing or using our streaming service, you agree to be bound by these Terms of Service. All content provided is protected by international copyright laws and is licensed solely for personal, non-commercial viewing.",
+      "published_at": "2026-01-01T00:00:00Z",
+      "is_published": true
+    },
+    {
+      "id": "leg_privacy",
+      "doc_type": "privacy_policy",
+      "market": "IN",
+      "language_code": "en",
+      "version": "2.0",
+      "title": "Privacy Policy",
+      "body": "At BinodanPlus, we take your privacy seriously. We collect minimal telemetry required to provide smooth video playback, personalized watchlists, and secure subscription billing. We never sell your personal data to third parties.",
+      "published_at": "2026-01-01T00:00:00Z",
+      "is_published": true
+    },
+    {
+      "id": "leg_refund",
+      "doc_type": "refund_policy",
+      "market": "IN",
+      "language_code": "en",
+      "version": "1.1",
+      "title": "Refund and Cancellation Policy",
+      "body": "Subscriptions can be cancelled anytime with immediate effect or at billing cycle completion. Refund requests submitted within 7 days of initial charge are eligible for review.",
+      "published_at": "2026-01-01T00:00:00Z",
+      "is_published": true
+    },
+    {
+      "id": "leg_b46026",
+      "doc_type": "terms_of_service",
+      "market": "IN",
+      "language_code": "en",
+      "version": "1.0",
+      "title": "Legal Document",
+      "body": "",
+      "published_at": null,
+      "is_published": false
+    }
+  ],
+  "avatars": [
+    {
+      "id": "av_film",
+      "name": "Cinema Reel",
+      "url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=160&h=160&fit=crop&crop=face",
+      "category": "classic",
+      "is_kids": false,
+      "is_active": true
+    },
+    {
+      "id": "av_popcorn",
+      "name": "Popcorn Bowl",
+      "url": "https://images.unsplash.com/photo-1585647347384-2593bc35786b?w=160&h=160&fit=crop&crop=face",
+      "category": "classic",
+      "is_kids": false,
+      "is_active": true
+    },
+    {
+      "id": "av_tiger",
+      "name": "Royal Tiger",
+      "url": "https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=160&h=160&fit=crop&crop=face",
+      "category": "animals",
+      "is_kids": false,
+      "is_active": true
+    },
+    {
+      "id": "av_panda_kids",
+      "name": "Happy Panda",
+      "url": "https://images.unsplash.com/photo-1564349683136-77e08dba1ef6?w=160&h=160&fit=crop&crop=face",
+      "category": "kids",
+      "is_kids": true,
+      "is_active": true
+    },
+    {
+      "id": "av_cat_kids",
+      "name": "Kitten Explorer",
+      "url": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=160&h=160&fit=crop&crop=face",
+      "category": "kids",
+      "is_kids": true,
+      "is_active": true
+    },
+    {
+      "id": "av_479a76",
+      "name": "Custom Avatar",
+      "category": "custom",
+      "is_kids": false,
+      "is_active": true
+    }
+  ],
+  "data_requests": [
+    {
+      "id": "dr_f8adbe",
+      "account_id": "acc_user",
+      "user_email": "admin@binodanplus.com",
+      "request_type": "access",
+      "details": "",
+      "status": "pending",
+      "handled_by": null,
+      "created_at": "2026-11-17T11:04:25.501Z"
+    },
+    {
+      "id": "dr_001",
+      "account_id": "acc_demo",
+      "user_email": "himanshikalra2004@gmail.com",
+      "request_type": "access",
+      "details": "Request copy of all watch history and billing invoices.",
+      "status": "completed",
+      "handled_by": "Super Admin",
+      "note": "Export generated and delivered via secure email.",
+      "created_at": "2026-11-05T09:00:00Z",
+      "completed_at": "2026-11-06T11:00:00Z"
+    }
+  ],
+  "dev_mailbox": [
+    {
+      "id": "msg_1796190932729",
+      "channel": "email",
+      "recipient": "aparajita@ottsol.com",
+      "subject": "Reset your AmaarAmi password",
+      "body": "Reset your AmaarAmi password with this link (valid for 1 hour): http://localhost:5174/reset-password?token=mXhqrxehUm1I9cf7sYrSnwrNM503ThQxpmoVqfsi_bQ",
+      "created_at": "2026-12-02T05:55:32.729Z"
+    },
+    {
+      "id": "msg_1796190812541",
+      "channel": "email",
+      "recipient": "claude.ui.test+signup@example.test",
+      "subject": "Your AmaarAmi verification code",
+      "body": "Your AmaarAmi verification code is 749581. It expires in 10 minutes.",
+      "created_at": "2026-12-02T05:53:32.541Z"
+    },
+    {
+      "id": "msg_1796190787608",
+      "channel": "email",
+      "recipient": "claude.signup.test+1796190780493@example.test",
+      "subject": "Reset your AmaarAmi password",
+      "body": "Reset your AmaarAmi password with this link (valid for 1 hour): http://localhost:5174/reset-password?token=JBvnRMgmVVIhcL6w2USp6E_1dABlnT4vgaN1FA2ck_E",
+      "created_at": "2026-12-02T05:53:07.608Z"
+    },
+    {
+      "id": "msg_1796190784093",
+      "channel": "email",
+      "recipient": "claude.signup.test+1796190780493@example.test",
+      "subject": "Your AmaarAmi verification code",
+      "body": "Your AmaarAmi verification code is 778064. It expires in 10 minutes.",
+      "created_at": "2026-12-02T05:53:04.093Z"
+    },
+    {
+      "id": "msg_1794913476711",
+      "channel": "email",
+      "subject": "Message from BinodanPlus",
+      "body": "",
+      "variables": {},
+      "created_at": "2026-11-17T11:04:36.711Z"
+    },
+    {
+      "id": "msg_1794815475356",
+      "channel": "email",
+      "recipient": "subscriber@test.com",
+      "subject": "Welcome to BinodanPlus!",
+      "body": "Your trial is active.",
+      "variables": {},
+      "created_at": "2026-11-16T07:51:15.356Z"
+    }
+  ],
+  "integration_events": [
+    {
+      "id": "evt_1794913484881",
+      "provider": "simulator",
+      "event_type": "test.ping",
+      "capability": "testing",
+      "external_id": "sim_b775d2a8",
+      "processing_status": "processed",
+      "payload": {
+        "ping": "pong",
+        "timestamp": "2026-11-17T11:04:44.881Z"
+      },
+      "created_at": "2026-11-17T11:04:44.881Z"
+    },
+    {
+      "id": "evt_1794913469584",
+      "provider": "simulator",
+      "event_type": "test.ping",
+      "capability": "testing",
+      "external_id": "sim_867e7952",
+      "processing_status": "processed",
+      "payload": {
+        "ping": "pong",
+        "timestamp": "2026-11-17T11:04:29.584Z"
+      },
+      "created_at": "2026-11-17T11:04:29.584Z"
+    },
+    {
+      "id": "evt_001",
+      "provider": "razorpay",
+      "event_type": "payment.captured",
+      "capability": "billing",
+      "external_id": "pay_Q1w2E3r4T5y6",
+      "processing_status": "processed",
+      "payload": {
+        "id": "pay_Q1w2E3r4T5y6",
+        "amount": 19900,
+        "currency": "INR",
+        "status": "captured"
+      },
+      "created_at": "2026-11-13T10:00:00Z"
+    },
+    {
+      "id": "evt_002",
+      "provider": "cloudflare_r2",
+      "event_type": "stream.ready",
+      "capability": "video_encoding",
+      "external_id": "enc_998877",
+      "processing_status": "processed",
+      "payload": {
+        "asset_id": "va_feluda_ep1",
+        "status": "ready",
+        "duration": 3240
+      },
+      "created_at": "2026-11-14T08:15:00Z"
+    }
+  ],
+  "audit_log": [
+    {
+      "id": "aud_ab531be2",
+      "actor_email": "admin@binodanplus.com",
+      "action": "catalogue.title.create",
+      "module": "Catalogue",
+      "details": "{\"title_id\":\"8f7bd758-235d-4ee9-b76d-2eb5b397c485\",\"title\":\"Untitled\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:56.546Z"
+    },
+    {
+      "id": "aud_93c8137b",
+      "actor_email": "admin@binodanplus.com",
+      "action": "tax_rule.upsert",
+      "module": "monetisation",
+      "details": "{\"id\":\"tax_ec831a\",\"country_code\":\"IN\",\"market_code\":\"IN\",\"name\":\"Sales Tax\",\"rate_percent\":0,\"is_inclusive\":false,\"tax_type\":\"GST\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:51.181Z"
+    },
+    {
+      "id": "aud_c55ea14c",
+      "actor_email": "admin@binodanplus.com",
+      "action": "system.seed.system_seedDefaults",
+      "module": "system",
+      "details": "{\"status\":\"success\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:51.171Z"
+    },
+    {
+      "id": "aud_da335c08",
+      "actor_email": "admin@binodanplus.com",
+      "action": "subscription.dev_action.undefined",
+      "module": "subscriptions",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:49.047Z"
+    },
+    {
+      "id": "aud_8fa89a5b",
+      "actor_email": "admin@binodanplus.com",
+      "action": "subscription.change_plan",
+      "module": "subscriptions",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:49.043Z"
+    },
+    {
+      "id": "aud_054d783b",
+      "actor_email": "admin@binodanplus.com",
+      "action": "subscription.admin_extend",
+      "module": "subscriptions",
+      "details": "{\"new_end\":\"2026-12-17T11:04:49.027Z\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:49.032Z"
+    },
+    {
+      "id": "aud_d76f9f89",
+      "actor_email": "admin@binodanplus.com",
+      "action": "subscription.admin_cancel",
+      "module": "subscriptions",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:49.020Z"
+    },
+    {
+      "id": "aud_9f19c70c",
+      "actor_email": "admin@binodanplus.com",
+      "action": "subscriber.undefined",
+      "module": "subscribers",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:45.170Z"
+    },
+    {
+      "id": "aud_8e8c1de5",
+      "actor_email": "admin@binodanplus.com",
+      "action": "staff.set_status",
+      "module": "staff_roles",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:45.166Z"
+    },
+    {
+      "id": "aud_23d4307e",
+      "actor_email": "admin@binodanplus.com",
+      "action": "staff.assign_roles",
+      "module": "staff_roles",
+      "details": "{\"role\":\"Super Admin\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:44.889Z"
+    },
+    {
+      "id": "aud_3b815fb4",
+      "actor_email": "admin@binodanplus.com",
+      "action": "integration.replay_event",
+      "module": "integration_events",
+      "details": "{\"id\":\"evt_1794913484881\",\"provider\":\"simulator\",\"event_type\":\"test.ping\",\"capability\":\"testing\",\"external_id\":\"sim_b775d2a8\",\"processing_status\":\"processed\",\"payload\":{\"ping\":\"pong\",\"timestamp\":\"2026-11-17T11:04:44.881Z\"},\"created_at\":\"2026-11-17T11:04:44.881Z\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:44.883Z"
+    },
+    {
+      "id": "aud_b7a37234",
+      "actor_email": "admin@binodanplus.com",
+      "action": "role.delete",
+      "module": "staff_roles",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:41.830Z"
+    },
+    {
+      "id": "aud_e29f5e84",
+      "actor_email": "admin@binodanplus.com",
+      "action": "role.create",
+      "module": "staff_roles",
+      "details": "{\"name\":\"\",\"slug\":\"\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:41.827Z"
+    },
+    {
+      "id": "aud_5b38ec24",
+      "actor_email": "admin@binodanplus.com",
+      "action": "refund.refund_request",
+      "module": "refunds",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:41.810Z"
+    },
+    {
+      "id": "aud_72e6fbec",
+      "actor_email": "admin@binodanplus.com",
+      "action": "refund.refund_reject",
+      "module": "refunds",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:41.807Z"
+    },
+    {
+      "id": "aud_1b9211f1",
+      "actor_email": "admin@binodanplus.com",
+      "action": "refund.refund_approve",
+      "module": "refunds",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:41.794Z"
+    },
+    {
+      "id": "aud_4e5e480f",
+      "actor_email": "admin@binodanplus.com",
+      "action": "providers.update",
+      "module": "providers",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:41.082Z"
+    },
+    {
+      "id": "aud_733a05f5",
+      "actor_email": "admin@binodanplus.com",
+      "action": "market.upsert",
+      "module": "markets",
+      "details": "{\"code\":\"GLOBAL\",\"name\":\"New Market\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:36.704Z"
+    },
+    {
+      "id": "aud_811541fd",
+      "actor_email": "admin@binodanplus.com",
+      "action": "integration.replay_event",
+      "module": "integration_events",
+      "details": "{\"id\":\"evt_1794913469584\",\"provider\":\"simulator\",\"event_type\":\"test.ping\",\"capability\":\"testing\",\"external_id\":\"sim_867e7952\",\"processing_status\":\"processed\",\"payload\":{\"ping\":\"pong\",\"timestamp\":\"2026-11-17T11:04:29.584Z\"},\"created_at\":\"2026-11-17T11:04:29.584Z\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:29.586Z"
+    },
+    {
+      "id": "aud_4beedd04",
+      "actor_email": "admin@binodanplus.com",
+      "action": "feature_flags.upsert",
+      "module": "feature_flags",
+      "details": "{\"description\":\"\",\"is_enabled\":false,\"markets\":[],\"updated_at\":\"2026-11-17T11:04:26.230Z\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:26.231Z"
+    },
+    {
+      "id": "aud_0b94dfa7",
+      "actor_email": "admin@binodanplus.com",
+      "action": "export.create",
+      "module": "exports",
+      "details": "{\"entity\":\"subscribers\",\"filename\":\"export_subscribers_1794913465749.csv\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:26.223Z"
+    },
+    {
+      "id": "aud_950f47da",
+      "actor_email": "admin@binodanplus.com",
+      "action": "devices.sign_out_all",
+      "module": "profiles_devices",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:25.524Z"
+    },
+    {
+      "id": "aud_7b5cffc5",
+      "actor_email": "admin@binodanplus.com",
+      "action": "device.revoke",
+      "module": "profiles_devices",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:25.514Z"
+    },
+    {
+      "id": "aud_eeba9b12",
+      "actor_email": "admin@binodanplus.com",
+      "action": "coupons.bulk_generate",
+      "module": "coupons",
+      "details": "{\"prefix\":\"PROMO\",\"count\":10}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:24.962Z"
+    },
+    {
+      "id": "aud_fcadb6a7",
+      "actor_email": "admin@binodanplus.com",
+      "action": "coupon.upsert",
+      "module": "coupons",
+      "details": "{\"code\":\"\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:24.959Z"
+    },
+    {
+      "id": "aud_b8ce217b",
+      "actor_email": "admin@binodanplus.com",
+      "action": "coupon.deactivate",
+      "module": "coupons",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:24.952Z"
+    },
+    {
+      "id": "aud_264ecb9a",
+      "actor_email": "admin@binodanplus.com",
+      "action": "campaign.upsert",
+      "module": "campaigns",
+      "details": "{\"slug\":\"promo-1794913458145\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.146Z"
+    },
+    {
+      "id": "aud_ff2edc61",
+      "actor_email": "admin@binodanplus.com",
+      "action": "campaign.change_status",
+      "module": "campaigns",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.139Z"
+    },
+    {
+      "id": "aud_e0fcca0c",
+      "actor_email": "admin@binodanplus.com",
+      "action": "system.seed.billing_seedDefaults",
+      "module": "system",
+      "details": "{\"status\":\"success\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.132Z"
+    },
+    {
+      "id": "aud_cf81aa0e",
+      "actor_email": "admin@binodanplus.com",
+      "action": "system.seed.authz_bootstrap",
+      "module": "system",
+      "details": "{\"status\":\"success\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.115Z"
+    },
+    {
+      "id": "aud_a12e922e",
+      "actor_email": "admin@binodanplus.com",
+      "action": "artwork.create",
+      "module": "catalogue",
+      "details": "{\"id\":\"art_74e42523\",\"owner_type\":\"title\",\"artwork_type\":\"poster\",\"language_code\":\"\",\"width\":0,\"height\":0,\"is_primary\":false,\"created_at\":\"2026-11-17T11:04:18.101Z\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.102Z"
+    },
+    {
+      "id": "aud_cafad914",
+      "actor_email": "admin@binodanplus.com",
+      "action": "stream.end",
+      "module": "profiles_devices",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.092Z"
+    },
+    {
+      "id": "aud_699c61ce",
+      "actor_email": "admin@binodanplus.com",
+      "action": "legal.upsert",
+      "module": "settings",
+      "details": "{\"id\":\"leg_b46026\",\"doc_type\":\"terms_of_service\",\"market\":\"IN\",\"language_code\":\"en\",\"version\":\"1.0\",\"title\":\"Legal Document\",\"body\":\"\",\"published_at\":null,\"is_published\":false}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.089Z"
+    },
+    {
+      "id": "aud_c3a7b01c",
+      "actor_email": "admin@binodanplus.com",
+      "action": "legal.publish",
+      "module": "settings",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.086Z"
+    },
+    {
+      "id": "aud_3fa858bf",
+      "actor_email": "admin@binodanplus.com",
+      "action": "device.revoke",
+      "module": "profiles_devices",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.080Z"
+    },
+    {
+      "id": "aud_e48c4c06",
+      "actor_email": "admin@binodanplus.com",
+      "action": "data_requests.update",
+      "module": "data_requests",
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.074Z"
+    },
+    {
+      "id": "aud_3d57e7a0",
+      "actor_email": "admin@binodanplus.com",
+      "action": "avatar.upsert",
+      "module": "profiles_devices",
+      "details": "{\"id\":\"av_479a76\",\"name\":\"Custom Avatar\",\"category\":\"custom\",\"is_kids\":false,\"is_active\":true}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:18.065Z"
+    },
+    {
+      "id": "aud_7e2aa87a",
+      "actor_email": "admin@binodanplus.com",
+      "action": "subscriber.add_note",
+      "module": "subscribers",
+      "details": "{}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-17T11:04:17.789Z"
+    },
+    {
+      "id": "aud_a8ed40a6",
+      "actor_email": "admin@binodanplus.com",
+      "action": "export.create",
+      "module": "exports",
+      "details": "{\"entity\":\"subscribers\",\"filename\":\"export_subscribers_1794815446278.csv\"}",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-16T07:50:46.564Z"
+    },
+    {
+      "id": "aud_init",
+      "actor_email": "admin@binodanplus.com",
+      "action": "system.bootstrap",
+      "module": "system",
+      "details": "Initialized BinodanPlus SVOD enterprise platform",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-11-16T07:49:08.889Z"
+    }
+  ],
+  "account_notes": {
+    "undefined": [
+      {
+        "id": "note_2c008d",
+        "author": "admin@binodanplus.com",
+        "created_at": "2026-11-17T11:04:17.786Z"
+      }
+    ]
+  },
+  "active_streams": [
+    {
+      "id": "stream_001",
+      "account_id": "default",
+      "profile_name": "Default Profile",
+      "device_name": "Chrome Windows PC",
+      "title_name": "Feluda: Episode 1",
+      "country": "IN",
+      "started_at": "2026-11-16T07:34:08.889Z",
+      "last_heartbeat_at": "2026-11-16T07:49:08.889Z"
+    }
+  ],
+  "artworks": [
+    {
+      "id": "art_abak_poster",
+      "owner_type": "title",
+      "owner_id": "bba63f3b-b9d1-48c9-a14c-312a939cc509",
+      "artwork_type": "poster",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0001/artwork/BN-MOV-0001_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0001/artwork/BN-MOV-0001_POSTER_2x3.jpg",
+      "width": 2000,
+      "height": 3000,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_abak_landscape",
+      "owner_type": "title",
+      "owner_id": "bba63f3b-b9d1-48c9-a14c-312a939cc509",
+      "artwork_type": "landscape",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0001/artwork/BN-MOV-0001_HERO_titled.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0001/artwork/BN-MOV-0001_HERO_titled.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_abak_hero",
+      "owner_type": "title",
+      "owner_id": "bba63f3b-b9d1-48c9-a14c-312a939cc509",
+      "artwork_type": "hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0001/artwork/BN-MOV-0001_HERO_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0001/artwork/BN-MOV-0001_HERO_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_abak_mobile",
+      "owner_type": "title",
+      "owner_id": "bba63f3b-b9d1-48c9-a14c-312a939cc509",
+      "artwork_type": "mobile_hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0001/artwork/BN-MOV-0001_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0001/artwork/BN-MOV-0001_POSTER_2x3.jpg",
+      "width": 2000,
+      "height": 3000,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_abak_logo",
+      "owner_type": "title",
+      "owner_id": "bba63f3b-b9d1-48c9-a14c-312a939cc509",
+      "artwork_type": "logo",
+      "language_code": "bn",
+      "image_key": "titles/BN-MOV-0001/artwork/BN-MOV-0001_LOGO_bn.png",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0001/artwork/BN-MOV-0001_LOGO_bn.png",
+      "width": 1200,
+      "height": 600,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_abak_thumb",
+      "owner_type": "title",
+      "owner_id": "bba63f3b-b9d1-48c9-a14c-312a939cc509",
+      "artwork_type": "thumbnail",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0001/artwork/BN-MOV-0001_THUMB_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0001/artwork/BN-MOV-0001_THUMB_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_alo_poster",
+      "owner_type": "title",
+      "owner_id": "08b8329a-fe93-48c1-83c7-36629914183d",
+      "artwork_type": "poster",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0002/artwork/BN-MOV-0002_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0002/artwork/BN-MOV-0002_POSTER_2x3.jpg",
+      "width": 2000,
+      "height": 3000,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_alo_landscape",
+      "owner_type": "title",
+      "owner_id": "08b8329a-fe93-48c1-83c7-36629914183d",
+      "artwork_type": "landscape",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0002/artwork/BN-MOV-0002_HERO-TITLED_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0002/artwork/BN-MOV-0002_HERO-TITLED_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_alo_hero",
+      "owner_type": "title",
+      "owner_id": "08b8329a-fe93-48c1-83c7-36629914183d",
+      "artwork_type": "hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0002/artwork/BN-MOV-0002_HERO_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0002/artwork/BN-MOV-0002_HERO_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.789Z"
+    },
+    {
+      "id": "art_alo_mobile",
+      "owner_type": "title",
+      "owner_id": "08b8329a-fe93-48c1-83c7-36629914183d",
+      "artwork_type": "mobile_hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0002/artwork/BN-MOV-0002_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0002/artwork/BN-MOV-0002_POSTER_2x3.jpg",
+      "width": 2000,
+      "height": 3000,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.790Z"
+    },
+    {
+      "id": "art_alo_logo",
+      "owner_type": "title",
+      "owner_id": "08b8329a-fe93-48c1-83c7-36629914183d",
+      "artwork_type": "logo",
+      "language_code": "bn",
+      "image_key": "titles/BN-MOV-0002/artwork/BN-MOV-0002_LOGO_bn.png",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0002/artwork/BN-MOV-0002_LOGO_bn.png",
+      "width": 1200,
+      "height": 600,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.790Z"
+    },
+    {
+      "id": "art_alo_thumb",
+      "owner_type": "title",
+      "owner_id": "08b8329a-fe93-48c1-83c7-36629914183d",
+      "artwork_type": "thumbnail",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0002/artwork/BN-MOV-0002_THUMB_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0002/artwork/BN-MOV-0002_THUMB_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-24T06:17:26.790Z"
+    },
+    {
+      "id": "art_anu_poster",
+      "owner_type": "title",
+      "owner_id": "1d84278e-eecd-4188-995d-b12c1446c30f",
+      "artwork_type": "poster",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0005/artwork/BN-MOV-0005_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0005/artwork/BN-MOV-0005_POSTER_2x3.jpg",
+      "width": 2000,
+      "height": 3000,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:41.137Z"
+    },
+    {
+      "id": "art_anu_landscape",
+      "owner_type": "title",
+      "owner_id": "1d84278e-eecd-4188-995d-b12c1446c30f",
+      "artwork_type": "landscape",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0005/artwork/BN-MOV-0005_HERO-TITLED_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0005/artwork/BN-MOV-0005_HERO-TITLED_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:41.138Z"
+    },
+    {
+      "id": "art_anu_hero",
+      "owner_type": "title",
+      "owner_id": "1d84278e-eecd-4188-995d-b12c1446c30f",
+      "artwork_type": "hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0005/artwork/BN-MOV-0005_HERO_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0005/artwork/BN-MOV-0005_HERO_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:41.138Z"
+    },
+    {
+      "id": "art_anu_mobile",
+      "owner_type": "title",
+      "owner_id": "1d84278e-eecd-4188-995d-b12c1446c30f",
+      "artwork_type": "mobile_hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0005/artwork/BN-MOV-0005_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0005/artwork/BN-MOV-0005_POSTER_2x3.jpg",
+      "width": 2000,
+      "height": 3000,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:41.138Z"
+    },
+    {
+      "id": "art_anu_logo",
+      "owner_type": "title",
+      "owner_id": "1d84278e-eecd-4188-995d-b12c1446c30f",
+      "artwork_type": "logo",
+      "language_code": "bn",
+      "image_key": "titles/BN-MOV-0005/artwork/BN-MOV-0005_LOGO_bn.png",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0005/artwork/BN-MOV-0005_LOGO_bn.png",
+      "width": 1200,
+      "height": 600,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:41.138Z"
+    },
+    {
+      "id": "art_anu_thumb",
+      "owner_type": "title",
+      "owner_id": "1d84278e-eecd-4188-995d-b12c1446c30f",
+      "artwork_type": "thumbnail",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0005/artwork/BN-MOV-0005_THUMB_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0005/artwork/BN-MOV-0005_THUMB_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:41.138Z"
+    },
+    {
+      "id": "art_alo_pos",
+      "owner_type": "title",
+      "owner_id": "aee993cc-a789-4918-869a-4aa3a15e400b",
+      "artwork_type": "poster",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0003/artwork/BN-MOV-0003_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0003/artwork/BN-MOV-0003_POSTER_2x3.jpg",
+      "width": 1033,
+      "height": 1500,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:42.250Z"
+    },
+    {
+      "id": "art_alo_land",
+      "owner_type": "title",
+      "owner_id": "aee993cc-a789-4918-869a-4aa3a15e400b",
+      "artwork_type": "landscape",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0003/artwork/BN-MOV-0003_HERO_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0003/artwork/BN-MOV-0003_HERO_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:42.250Z"
+    },
+    {
+      "id": "art_alo_hr",
+      "owner_type": "title",
+      "owner_id": "aee993cc-a789-4918-869a-4aa3a15e400b",
+      "artwork_type": "hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0003/artwork/BN-MOV-0003_HERO_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0003/artwork/BN-MOV-0003_HERO_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:42.250Z"
+    },
+    {
+      "id": "art_alo_mob",
+      "owner_type": "title",
+      "owner_id": "aee993cc-a789-4918-869a-4aa3a15e400b",
+      "artwork_type": "mobile_hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0003/artwork/BN-MOV-0003_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0003/artwork/BN-MOV-0003_POSTER_2x3.jpg",
+      "width": 1033,
+      "height": 1500,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:42.250Z"
+    },
+    {
+      "id": "art_alo_lg",
+      "owner_type": "title",
+      "owner_id": "aee993cc-a789-4918-869a-4aa3a15e400b",
+      "artwork_type": "logo",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0003/artwork/Alokkhi_Poster.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0003/artwork/Alokkhi_Poster.jpg",
+      "width": 1000,
+      "height": 600,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:42.250Z"
+    },
+    {
+      "id": "art_alo_th",
+      "owner_type": "title",
+      "owner_id": "aee993cc-a789-4918-869a-4aa3a15e400b",
+      "artwork_type": "thumbnail",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0003/artwork/BN-MOV-0003_HERO_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0003/artwork/BN-MOV-0003_HERO_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:42.250Z"
+    },
+    {
+      "id": "art_apg_pos",
+      "owner_type": "title",
+      "owner_id": "514a4924-5666-4ba6-9bd9-5e1368802b9d",
+      "artwork_type": "poster",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0004/artwork/BN-MOV-0004_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0004/artwork/BN-MOV-0004_POSTER_2x3.jpg",
+      "width": 2000,
+      "height": 3000,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:43.345Z"
+    },
+    {
+      "id": "art_apg_land",
+      "owner_type": "title",
+      "owner_id": "514a4924-5666-4ba6-9bd9-5e1368802b9d",
+      "artwork_type": "landscape",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0004/artwork/BN-MOV-0004_HERO-TITLED_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0004/artwork/BN-MOV-0004_HERO-TITLED_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:43.345Z"
+    },
+    {
+      "id": "art_apg_hr",
+      "owner_type": "title",
+      "owner_id": "514a4924-5666-4ba6-9bd9-5e1368802b9d",
+      "artwork_type": "hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0004/artwork/BN-MOV-0004_HERO_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0004/artwork/BN-MOV-0004_HERO_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:43.345Z"
+    },
+    {
+      "id": "art_apg_mob",
+      "owner_type": "title",
+      "owner_id": "514a4924-5666-4ba6-9bd9-5e1368802b9d",
+      "artwork_type": "mobile_hero",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0004/artwork/BN-MOV-0004_POSTER_2x3.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0004/artwork/BN-MOV-0004_POSTER_2x3.jpg",
+      "width": 2000,
+      "height": 3000,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:43.345Z"
+    },
+    {
+      "id": "art_apg_lg",
+      "owner_type": "title",
+      "owner_id": "514a4924-5666-4ba6-9bd9-5e1368802b9d",
+      "artwork_type": "logo",
+      "language_code": "bn",
+      "image_key": "titles/BN-MOV-0004/artwork/BN-MOV-0004_LOGO_bn.png",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0004/artwork/BN-MOV-0004_LOGO_bn.png",
+      "width": 1200,
+      "height": 600,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:43.345Z"
+    },
+    {
+      "id": "art_apg_th",
+      "owner_type": "title",
+      "owner_id": "514a4924-5666-4ba6-9bd9-5e1368802b9d",
+      "artwork_type": "thumbnail",
+      "language_code": "",
+      "image_key": "titles/BN-MOV-0004/artwork/BN-MOV-0004_THUMB_16x9.jpg",
+      "image_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0004/artwork/BN-MOV-0004_THUMB_16x9.jpg",
+      "width": 1920,
+      "height": 1080,
+      "is_primary": true,
+      "created_at": "2026-11-25T05:26:43.345Z"
+    },
+    {
+      "id": "art-BN-MOV-0006-poster",
+      "title_id": "f89f5949-e82a-4b7b-bbf9-a7aa89e392a3",
+      "artwork_slot": "poster",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0006/artwork/BN-MOV-0006_POSTER_2x3.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0006-landscape",
+      "title_id": "f89f5949-e82a-4b7b-bbf9-a7aa89e392a3",
+      "artwork_slot": "landscape",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0006/artwork/BN-MOV-0006_HERO-TITLED_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0006-hero",
+      "title_id": "f89f5949-e82a-4b7b-bbf9-a7aa89e392a3",
+      "artwork_slot": "hero",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0006/artwork/BN-MOV-0006_HERO_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0006-thumbnail",
+      "title_id": "f89f5949-e82a-4b7b-bbf9-a7aa89e392a3",
+      "artwork_slot": "thumbnail",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0006/artwork/BN-MOV-0006_THUMB_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0006-logo",
+      "title_id": "f89f5949-e82a-4b7b-bbf9-a7aa89e392a3",
+      "artwork_slot": "logo",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0006/artwork/BN-MOV-0006_LOGO_bn.png",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0006-mobile_hero",
+      "title_id": "f89f5949-e82a-4b7b-bbf9-a7aa89e392a3",
+      "artwork_slot": "mobile_hero",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0006/artwork/BN-MOV-0006_POSTER_2x3.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0007-poster",
+      "title_id": "be8816b7-f6cf-4cf9-b17b-d8a2f5d29c62",
+      "artwork_slot": "poster",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0007/artwork/BN-MOV-0007_POSTER_2x3.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0007-landscape",
+      "title_id": "be8816b7-f6cf-4cf9-b17b-d8a2f5d29c62",
+      "artwork_slot": "landscape",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0007/artwork/BN-MOV-0007_HERO-TITLED_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0007-hero",
+      "title_id": "be8816b7-f6cf-4cf9-b17b-d8a2f5d29c62",
+      "artwork_slot": "hero",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0007/artwork/BN-MOV-0007_HERO_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0007-thumbnail",
+      "title_id": "be8816b7-f6cf-4cf9-b17b-d8a2f5d29c62",
+      "artwork_slot": "thumbnail",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0007/artwork/BN-MOV-0007_THUMB_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0007-logo",
+      "title_id": "be8816b7-f6cf-4cf9-b17b-d8a2f5d29c62",
+      "artwork_slot": "logo",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0007/artwork/BN-MOV-0007_LOGO_bn.png",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0007-mobile_hero",
+      "title_id": "be8816b7-f6cf-4cf9-b17b-d8a2f5d29c62",
+      "artwork_slot": "mobile_hero",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0007/artwork/BN-MOV-0007_POSTER_2x3.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0008-poster",
+      "title_id": "84756436-f056-4cd3-a534-5728fc6ef3fd",
+      "artwork_slot": "poster",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0008/artwork/BN-MOV-0008_POSTER_2x3.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0008-landscape",
+      "title_id": "84756436-f056-4cd3-a534-5728fc6ef3fd",
+      "artwork_slot": "landscape",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0008/artwork/BN-MOV-0008_HERO-TITLED_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0008-hero",
+      "title_id": "84756436-f056-4cd3-a534-5728fc6ef3fd",
+      "artwork_slot": "hero",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0008/artwork/BN-MOV-0008_HERO_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0008-thumbnail",
+      "title_id": "84756436-f056-4cd3-a534-5728fc6ef3fd",
+      "artwork_slot": "thumbnail",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0008/artwork/BN-MOV-0008_THUMB_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0008-logo",
+      "title_id": "84756436-f056-4cd3-a534-5728fc6ef3fd",
+      "artwork_slot": "logo",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0008/artwork/BN-MOV-0008_LOGO_bn.png",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0008-mobile_hero",
+      "title_id": "84756436-f056-4cd3-a534-5728fc6ef3fd",
+      "artwork_slot": "mobile_hero",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0008/artwork/BN-MOV-0008_POSTER_2x3.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0009-poster",
+      "title_id": "ce6d338c-0abc-4abb-b8e8-e888ccf96076",
+      "artwork_slot": "poster",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0009/artwork/BN-MOV-0009_POSTER_2x3.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0009-landscape",
+      "title_id": "ce6d338c-0abc-4abb-b8e8-e888ccf96076",
+      "artwork_slot": "landscape",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0009/artwork/BN-MOV-0009_HERO-TITLED_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0009-hero",
+      "title_id": "ce6d338c-0abc-4abb-b8e8-e888ccf96076",
+      "artwork_slot": "hero",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0009/artwork/BN-MOV-0009_HERO_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0009-thumbnail",
+      "title_id": "ce6d338c-0abc-4abb-b8e8-e888ccf96076",
+      "artwork_slot": "thumbnail",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0009/artwork/BN-MOV-0009_THUMB_16x9.jpg",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0009-logo",
+      "title_id": "ce6d338c-0abc-4abb-b8e8-e888ccf96076",
+      "artwork_slot": "logo",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0009/artwork/BN-MOV-0009_LOGO_bn.png",
+      "status": "active"
+    },
+    {
+      "id": "art-BN-MOV-0009-mobile_hero",
+      "title_id": "ce6d338c-0abc-4abb-b8e8-e888ccf96076",
+      "artwork_slot": "mobile_hero",
+      "artwork_url": "https://pub-5be23630ae6d4f1b9db11c9c21af9a97.r2.dev/titles/BN-MOV-0009/artwork/BN-MOV-0009_POSTER_2x3.jpg",
+      "status": "active"
+    }
+  ],
+  "title_credits": {
+    "bba63f3b-b9d1-48c9-a14c-312a939cc509": [
+      {
+        "role": "director",
+        "name": "Abhijit Roy"
+      },
+      {
+        "role": "producer",
+        "name": "Abhijit Roy"
+      },
+      {
+        "role": "writer",
+        "name": "Abhijit Roy, Puja Bishwas, John Milton"
+      },
+      {
+        "role": "cast",
+        "name": "Nimu Bhowmik, Abhijit Chowdhuri, Sima Das, Tirthankar Chakraborty, Nabanita Pandit"
+      }
+    ],
+    "08b8329a-fe93-48c1-83c7-36629914183d": [
+      {
+        "role": "director",
+        "name": "Alok Roy"
+      },
+      {
+        "role": "producer",
+        "name": "Pranab Kumar Sadhukhan, Dali Sharma"
+      },
+      {
+        "role": "writer",
+        "name": "Alok Roy"
+      },
+      {
+        "role": "cast",
+        "name": "Nishani Sharma, Debashree Naru, Pranab Kumar Sadhukhan, Ritu Biswas, Adhara Purakayasta"
+      }
+    ],
+    "1d84278e-eecd-4188-995d-b12c1446c30f": [
+      {
+        "role": "director",
+        "name": "Ashis Roy"
+      },
+      {
+        "role": "writer",
+        "name": "Suparna Naskar"
+      },
+      {
+        "role": "production",
+        "name": "A.R. Films"
+      },
+      {
+        "role": "cast",
+        "name": "Dibyendu Sengupta, Puja Ghosh, Arup Bhattacharya, Suparna Naskar"
+      }
+    ],
+    "aee993cc-a789-4918-869a-4aa3a15e400b": [
+      {
+        "role": "director",
+        "name": "Mithun Singha"
+      },
+      {
+        "role": "producer",
+        "name": "AARI Films"
+      },
+      {
+        "role": "cast",
+        "name": "Amit Kumar, Sarama Jana"
+      }
+    ],
+    "514a4924-5666-4ba6-9bd9-5e1368802b9d": [
+      {
+        "role": "director",
+        "name": "Amitabh Banerjee"
+      },
+      {
+        "role": "producer",
+        "name": "Pradip Das"
+      },
+      {
+        "role": "writer",
+        "name": "Prasen"
+      },
+      {
+        "role": "music",
+        "name": "Shubhashis Baban Dutta"
+      },
+      {
+        "role": "production",
+        "name": "P.P. Productions"
+      },
+      {
+        "role": "cast",
+        "name": "Kamalesh Roy, Shampa Haldar, Nishith Rajak, Pradip Das, Susmita Das, Shubhadip Pal, Shikha Jha"
+      }
+    ],
+    "f89f5949-e82a-4b7b-bbf9-a7aa89e392a3": {
+      "cast": [
+        {
+          "name": "Ankit Singh",
+          "role": "Actor"
+        },
+        {
+          "name": "Subrata Sardar",
+          "role": "Actor"
+        },
+        {
+          "name": "Nisha Mondal",
+          "role": "Actor"
+        },
+        {
+          "name": "Prithwijeet Seth",
+          "role": "Actor"
+        }
+      ],
+      "directors": [
+        "Arijit Aari"
+      ],
+      "producers": [
+        "RK Film Entertainment"
+      ],
+      "writers": [
+        "Arijeet"
+      ],
+      "music": [
+        "Soumyadip Pramanik"
+      ]
+    },
+    "be8816b7-f6cf-4cf9-b17b-d8a2f5d29c62": {
+      "cast": [
+        {
+          "name": "Anindita",
+          "role": "Actor"
+        },
+        {
+          "name": "Dibyendu",
+          "role": "Actor"
+        },
+        {
+          "name": "Tapan Majumdar",
+          "role": "Actor"
+        },
+        {
+          "name": "Master Adhyayan",
+          "role": "Actor"
+        }
+      ],
+      "directors": [
+        "R.D. Ranajit"
+      ],
+      "producers": [
+        "Subir Ghosh"
+      ],
+      "writers": [
+        "R.D. Ranajit"
+      ],
+      "music": [
+        "Soumita Movies"
+      ]
+    },
+    "84756436-f056-4cd3-a534-5728fc6ef3fd": {
+      "cast": [
+        {
+          "name": "Nishani Sharma",
+          "role": "Actor"
+        },
+        {
+          "name": "Pranab Kumar",
+          "role": "Actor"
+        },
+        {
+          "name": "Priyanka",
+          "role": "Actor"
+        },
+        {
+          "name": "Prithwijeet Seth",
+          "role": "Actor"
+        },
+        {
+          "name": "Jaydeb Sharma",
+          "role": "Actor"
+        }
+      ],
+      "directors": [
+        "Arijit Aari"
+      ],
+      "producers": [
+        "Dali Sharma (Pakhi)"
+      ],
+      "writers": [
+        "Arijeet"
+      ],
+      "music": [
+        "Soumyadip Pramanik"
+      ]
+    },
+    "ce6d338c-0abc-4abb-b8e8-e888ccf96076": {
+      "cast": [
+        {
+          "name": "Suman",
+          "role": "Actor"
+        },
+        {
+          "name": "Tanmoy Mondal",
+          "role": "Actor"
+        },
+        {
+          "name": "Antara",
+          "role": "Actor"
+        },
+        {
+          "name": "Raju",
+          "role": "Actor"
+        }
+      ],
+      "directors": [
+        "Santanu Banerjee"
+      ],
+      "producers": [
+        "Tanmoy Mondal"
+      ],
+      "writers": [
+        "Santanu Banerjee"
+      ],
+      "music": [
+        "Tanmoy Mondal"
+      ]
+    }
+  },
+  "title_timecodes": {
+    "bba63f3b-b9d1-48c9-a14c-312a939cc509": {
+      "intro_start_sec": 0,
+      "intro_end_sec": 117,
+      "credits_start_sec": 7108
+    },
+    "08b8329a-fe93-48c1-83c7-36629914183d": {
+      "intro_start_sec": 0,
+      "intro_end_sec": 60,
+      "credits_start_sec": 1261
+    },
+    "1d84278e-eecd-4188-995d-b12c1446c30f": {
+      "intro_start_sec": 0,
+      "intro_end_sec": 51,
+      "credits_start_sec": 1300
+    },
+    "aee993cc-a789-4918-869a-4aa3a15e400b": {
+      "intro_start_sec": 0,
+      "intro_end_sec": 60,
+      "credits_start_sec": 2160
+    },
+    "514a4924-5666-4ba6-9bd9-5e1368802b9d": {
+      "intro_start_sec": 10,
+      "intro_end_sec": 52,
+      "credits_start_sec": 1388
+    }
+  },
+  "guest_watchlists": {
+    "guest": []
+  },
+  "guest_playback": []
+}

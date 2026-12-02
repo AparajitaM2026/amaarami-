@@ -1,0 +1,81 @@
+{
+  "name": "HelpArticleTranslation",
+  "type": "object",
+  "properties": {
+    "article_id": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "maxLength": 8,
+      "description": "ISO 639-1 code. English lives on HelpArticle itself."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "body": {
+      "type": "string",
+      "description": "Markdown, same shape as the English body."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "reviewed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "draft"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "ai_draft",
+        "manual"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "manual"
+    },
+    "updated_by": {
+      "type": "string",
+      "maxLength": 160
+    }
+  },
+  "required": [
+    "article_id",
+    "language",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    }
+  }
+}

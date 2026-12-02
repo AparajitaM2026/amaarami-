@@ -1,0 +1,89 @@
+{
+  "name": "Artwork",
+  "type": "object",
+  "properties": {
+    "owner_type": {
+      "type": "string",
+      "enum": [
+        "title",
+        "season",
+        "episode",
+        "collection",
+        "person"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "green",
+        "gray"
+      ]
+    },
+    "owner_id": {
+      "type": "string"
+    },
+    "artwork_type": {
+      "type": "string",
+      "enum": [
+        "poster",
+        "landscape",
+        "hero",
+        "mobile_hero",
+        "logo",
+        "thumbnail"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "yellow",
+        "gray",
+        "pink"
+      ]
+    },
+    "language_code": {
+      "type": "string",
+      "description": "Empty means every language."
+    },
+    "image_key": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "width": {
+      "type": "number"
+    },
+    "height": {
+      "type": "number"
+    },
+    "is_primary": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "owner_type",
+    "owner_id",
+    "artwork_type",
+    "image_url"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "PlaybackErrorLog",
+  "type": "object",
+  "properties": {
+    "playback_session_id": {
+      "type": "string"
+    },
+    "profile_id": {
+      "type": "string"
+    },
+    "error_code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "player_version": {
+      "type": "string"
+    },
+    "browser": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "playback_session_id",
+    "error_code",
+    "occurred_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

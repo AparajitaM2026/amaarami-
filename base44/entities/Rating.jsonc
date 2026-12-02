@@ -1,0 +1,46 @@
+{
+  "name": "Rating",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "title_id": {
+      "type": "string"
+    },
+    "value": {
+      "type": "string",
+      "enum": [
+        "up",
+        "down"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ]
+    }
+  },
+  "required": [
+    "profile_id",
+    "title_id",
+    "value"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "AccountNote",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string"
+    },
+    "author_user_id": {
+      "type": "string"
+    },
+    "author_name": {
+      "type": "string",
+      "maxLength": 160,
+      "description": "The signed-in staff member's name, set by the backend when the note is created."
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "required": [
+    "account_id",
+    "author_user_id",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

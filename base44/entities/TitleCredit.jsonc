@@ -1,0 +1,59 @@
+{
+  "name": "TitleCredit",
+  "type": "object",
+  "properties": {
+    "title_id": {
+      "type": "string"
+    },
+    "person_id": {
+      "type": "string"
+    },
+    "credit_role": {
+      "type": "string",
+      "enum": [
+        "actor",
+        "director",
+        "writer",
+        "producer",
+        "music"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "yellow",
+        "green",
+        "pink"
+      ]
+    },
+    "character_name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "sort_order": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "title_id",
+    "person_id",
+    "credit_role"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

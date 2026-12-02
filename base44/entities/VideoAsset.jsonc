@@ -1,0 +1,101 @@
+{
+  "name": "VideoAsset",
+  "type": "object",
+  "properties": {
+    "owner_type": {
+      "type": "string",
+      "enum": [
+        "title",
+        "episode"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "owner_id": {
+      "type": "string"
+    },
+    "asset_role": {
+      "type": "string",
+      "enum": [
+        "main",
+        "trailer",
+        "extra"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "gray"
+      ],
+      "default": "main"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_asset_id": {
+      "type": "string"
+    },
+    "playback_ref": {
+      "type": "string",
+      "description": "The stream URL the simulator serves."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "uploading",
+        "processing",
+        "ready",
+        "failed"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "processing"
+    },
+    "duration_sec": {
+      "type": "number"
+    },
+    "has_drm": {
+      "type": "boolean",
+      "default": false
+    },
+    "max_resolution": {
+      "type": "string"
+    },
+    "error_message": {
+      "type": "string"
+    },
+    "is_simulated": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "owner_type",
+    "owner_id",
+    "asset_role",
+    "playback_ref"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "name": "LiveChannel",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "slug": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "Unique URL slug used by /live/{slug}."
+    },
+    "logo": {
+      "type": "string",
+      "description": "Channel logo for dark backgrounds (file url or private file uri). Shown on the Live TV logo tiles."
+    },
+    "logo_on_light": {
+      "type": "string",
+      "description": "Optional logo for light themes. Not used by the dark theme."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "news",
+        "entertainment",
+        "sports",
+        "movies",
+        "music",
+        "kids",
+        "religious",
+        "other"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "pink",
+        "yellow",
+        "gray",
+        "gray",
+        "gray"
+      ],
+      "default": "other"
+    },
+    "language_id": {
+      "type": "string"
+    },
+    "origin_country": {
+      "type": "string",
+      "maxLength": 2,
+      "description": "ISO 3166-1 alpha-2 code."
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0
+    },
+    "is_kids": {
+      "type": "boolean",
+      "default": false
+    },
+    "maturity_rating_id": {
+      "type": "string"
+    },
+    "min_plan_tier": {
+      "type": "number",
+      "default": 1,
+      "description": "1 = every paid plan. Compared against the subscriber's plan tier_rank."
+    },
+    "allowed_countries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "ISO codes. Empty means every country."
+    },
+    "blocked_countries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stream_url": {
+      "type": "string",
+      "description": "https HLS master manifest. Never sent to the browser outside live_playbackStart."
+    },
+    "backup_stream_url": {
+      "type": "string"
+    },
+    "stream_type": {
+      "type": "string",
+      "enum": [
+        "fixed",
+        "tokenised"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "fixed"
+    },
+    "token_config": {
+      "type": "object",
+      "description": "{ method: query_hmac_sha256 | none, param_name, expiry_seconds, secret_name }. secret_name is the NAME of a Base44 Secret, never its value."
+    },
+    "licensor_id": {
+      "type": "string"
+    },
+    "contract_ref": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "contract_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contract_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "agreement_file": {
+      "type": "string",
+      "description": "Private file uri of the signed agreement (PDF)."
+    },
+    "signed_confirmed_by": {
+      "type": "string"
+    },
+    "signed_confirmed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "active",
+        "suspended",
+        "archived"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow",
+        "red"
+      ],
+      "default": "draft"
+    },
+    "suspended_reason": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "is_test": {
+      "type": "boolean",
+      "default": false,
+      "description": "Public test streams only. Shows a TEST badge and can never be active in production."
+    },
+    "health_status": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "ok",
+        "degraded",
+        "down"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow",
+        "red"
+      ],
+      "default": "unknown"
+    },
+    "last_checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_error": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "consecutive_failures": {
+      "type": "number",
+      "default": 0
+    },
+    "manifest_checked_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last successful manifest check; activation needs one inside 24 hours."
+    },
+    "manifest_check_ok": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "name",
+    "slug",
+    "category",
+    "stream_url"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "name": "Episode",
+  "type": "object",
+  "properties": {
+    "season_id": {
+      "type": "string"
+    },
+    "title_id": {
+      "type": "string"
+    },
+    "episode_number": {
+      "type": "number",
+      "description": "Unique within the season."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "synopsis": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "runtime_min": {
+      "type": "number"
+    },
+    "video_asset_id": {
+      "type": "string",
+      "description": "Filled in Prompt 5."
+    },
+    "intro_start_sec": {
+      "type": "number"
+    },
+    "intro_end_sec": {
+      "type": "number"
+    },
+    "credits_start_sec": {
+      "type": "number"
+    },
+    "release_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "scheduled",
+        "published",
+        "unpublished",
+        "archived"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "purple",
+        "green",
+        "pink",
+        "gray"
+      ],
+      "default": "draft"
+    }
+  },
+  "required": [
+    "season_id",
+    "title_id",
+    "episode_number",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "StaffRoleAssignment",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "staff_role_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_id",
+    "staff_role_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

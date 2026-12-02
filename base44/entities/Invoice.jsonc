@@ -1,0 +1,85 @@
+{
+  "name": "Invoice",
+  "type": "object",
+  "properties": {
+    "transaction_id": {
+      "type": "string"
+    },
+    "billing_entity_id": {
+      "type": "string"
+    },
+    "invoice_no": {
+      "type": "string",
+      "description": "Unique per billing entity, e.g. OTS-2026-000001."
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "customer_name": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "customer_email": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "customer_country": {
+      "type": "string"
+    },
+    "line_description": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "subtotal_minor": {
+      "type": "number"
+    },
+    "tax_minor": {
+      "type": "number",
+      "default": 0
+    },
+    "total_minor": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "tax_breakdown": {
+      "type": "object",
+      "description": "tax_name, rate_bps and amount_minor."
+    },
+    "is_credit_note": {
+      "type": "boolean",
+      "default": false
+    },
+    "is_simulated": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "transaction_id",
+    "billing_entity_id",
+    "invoice_no",
+    "total_minor",
+    "currency"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "name": "Collection",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "slug": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Unique, lowercase, dash separated."
+    },
+    "collection_type": {
+      "type": "string",
+      "enum": [
+        "collection",
+        "franchise"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "collection"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "scheduled",
+        "published",
+        "unpublished",
+        "archived"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "purple",
+        "green",
+        "pink",
+        "gray"
+      ],
+      "default": "draft"
+    }
+  },
+  "required": [
+    "name",
+    "slug"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

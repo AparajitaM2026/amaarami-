@@ -1,0 +1,63 @@
+{
+  "name": "Reminder",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "title_id": {
+      "type": "string"
+    },
+    "reminder_type": {
+      "type": "string",
+      "enum": [
+        "release",
+        "new_episode"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "release"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "in_app",
+        "email"
+      ],
+      "enumColors": [
+        "blue",
+        "green"
+      ],
+      "default": "in_app"
+    },
+    "notified_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "profile_id",
+    "title_id",
+    "reminder_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

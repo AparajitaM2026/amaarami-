@@ -1,0 +1,78 @@
+{
+  "name": "NotificationTemplate",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Unique, e.g. subscription.payment_succeeded."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "channel_email": {
+      "type": "boolean",
+      "default": true
+    },
+    "channel_inapp": {
+      "type": "boolean",
+      "default": true
+    },
+    "email_subject": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "email_body": {
+      "type": "string",
+      "description": "HTML with {{placeholders}}."
+    },
+    "inapp_title": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "inapp_body": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "deep_link": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "is_transactional": {
+      "type": "boolean",
+      "default": true
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "language": {
+      "type": "string",
+      "default": "en",
+      "maxLength": 10
+    }
+  },
+  "required": [
+    "key",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

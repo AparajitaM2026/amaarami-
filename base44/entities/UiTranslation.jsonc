@@ -1,0 +1,81 @@
+{
+  "name": "UiTranslation",
+  "type": "object",
+  "properties": {
+    "language": {
+      "type": "string",
+      "maxLength": 8,
+      "description": "ISO 639-1 code: ar, hi, bn. English is the source and lives in en.json."
+    },
+    "key": {
+      "type": "string",
+      "maxLength": 160,
+      "description": "Dotted dictionary key, exactly as it appears in en.json, e.g. account.tabs.billing."
+    },
+    "value": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "reviewed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "draft"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "ai_draft",
+        "manual",
+        "import"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "gray"
+      ],
+      "default": "manual"
+    },
+    "updated_by": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "language",
+    "key",
+    "value"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    }
+  }
+}

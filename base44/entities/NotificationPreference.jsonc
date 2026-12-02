@@ -1,0 +1,46 @@
+{
+  "name": "NotificationPreference",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string"
+    },
+    "product_updates": {
+      "type": "boolean",
+      "default": true
+    },
+    "new_releases": {
+      "type": "boolean",
+      "default": true
+    },
+    "marketing": {
+      "type": "boolean",
+      "default": false
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "account_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

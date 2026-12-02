@@ -1,0 +1,51 @@
+{
+  "name": "Tag",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "slug": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Unique."
+    },
+    "tag_type": {
+      "type": "string",
+      "enum": [
+        "tag",
+        "mood",
+        "category"
+      ],
+      "enumColors": [
+        "gray",
+        "purple",
+        "blue"
+      ]
+    }
+  },
+  "required": [
+    "name",
+    "slug",
+    "tag_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

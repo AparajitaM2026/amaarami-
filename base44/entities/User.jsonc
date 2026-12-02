@@ -1,0 +1,111 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "description": "The role of the user in the app",
+      "enum": [
+        "admin",
+        "user"
+      ]
+    },
+    "user_type": {
+      "type": "string",
+      "enum": [
+        "subscriber",
+        "staff"
+      ],
+      "enumColors": [
+        "gray",
+        "purple"
+      ],
+      "default": "subscriber",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended",
+        "deleted"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "gray"
+      ],
+      "default": "active",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "phone": {
+      "type": "string"
+    },
+    "phone_verified": {
+      "type": "boolean",
+      "default": false
+    },
+    "preferred_language": {
+      "type": "string",
+      "default": "en"
+    },
+    "country": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 code of any country, detected by the GeoProvider."
+    },
+    "market_code": {
+      "type": "string",
+      "description": "The Market this user is priced in."
+    },
+    "account_id": {
+      "type": "string",
+      "description": "The Account this subscriber owns."
+    },
+    "view_as_role_id": {
+      "type": "string",
+      "description": "Dev only: the StaffRole this Super Admin is viewing the admin as. Cleared on sign-out.",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "view_as_role_name": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Dev only: the name of the viewed role, for the banner and the audit log.",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "last_login_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "role"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "ExportJob",
+  "type": "object",
+  "properties": {
+    "requested_by": {
+      "type": "string"
+    },
+    "entity_name": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "filters": {
+      "type": "object"
+    },
+    "row_count": {
+      "type": "number",
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "completed",
+        "failed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "queued"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "requested_by",
+    "entity_name",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

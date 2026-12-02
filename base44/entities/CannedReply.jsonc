@@ -1,0 +1,61 @@
+{
+  "name": "CannedReply",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 5000,
+      "description": "Supports {{customer_name}}, {{ticket_number}}, {{plan_name}}, {{help_url}}."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "billing",
+        "playback",
+        "account",
+        "content",
+        "technical",
+        "other"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "pink",
+        "yellow",
+        "gray"
+      ],
+      "default": "other"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "title",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

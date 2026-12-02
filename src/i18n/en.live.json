@@ -1,0 +1,80 @@
+{
+  "live": {
+    "guide": {
+      "title": "Live TV",
+      "subtitle": "Watch channels live, with what's on now and next",
+      "all": "All channels",
+      "empty": "No channels are live right now.",
+      "error": "The guide could not be loaded.",
+      "live_programming": "Live programming"
+    },
+    "test_badge": "TEST – not licensed",
+    "live": "Live",
+    "behind_live": "Behind live",
+    "go_to_live": "Go to live",
+    "tap_to_unmute": "Tap to unmute",
+    "mute": "Mute",
+    "tuning_in": "Tuning in…",
+    "now": "Now",
+    "next": "Next",
+    "channel_row": {
+      "aria": "{channel}, live now: {programme}",
+      "now_tooltip": "Now: {programme} · {range}",
+      "now_only": "Now: {programme}",
+      "see_all": "See all channels",
+      "test_short": "TEST"
+    },
+    "subscribe_to_watch": "Subscribe to watch",
+    "upgrade_to_watch": "Upgrade to watch",
+    "kids_only": "Kids channels only",
+    "profile_restricted": "Not available on this profile",
+    "quality": {
+      "auto": "Auto",
+      "label": "Quality"
+    },
+    "switch": {
+      "title": "Channels",
+      "previous": "Previous channel",
+      "next": "Next channel",
+      "hint": "Use the up and down arrows to change channel."
+    },
+    "error": {
+      "sign_in": "Sign in to watch live TV",
+      "suspended": "Your account is suspended",
+      "suspended_hint": "Live TV is paused while your account is on hold. Contact support and we will help.",
+      "upgrade": "This channel needs a higher plan",
+      "unavailable": "This channel is not available",
+      "region": "This channel is not available in your country",
+      "profile": "This channel is not available on this profile",
+      "stream_limit": "You are watching on another device",
+      "stream_limit_hint": "Your plan allows one live stream at a time. Stop another stream to watch here.",
+      "cannot_play": "This stream cannot be played right now",
+      "choose_profile": "Choose profile",
+      "other_channels": "Other channels",
+      "try_again": "Try again",
+      "stop_stream": "Stop that stream",
+      "another_device": "Another device",
+      "contact_support": "Contact support"
+    },
+    "category": {
+      "news": "News",
+      "entertainment": "Entertainment",
+      "sports": "Sports",
+      "movies": "Movies",
+      "music": "Music",
+      "kids": "Kids",
+      "religious": "Religious",
+      "other": "Other"
+    }
+  },
+  "dashboard": {
+    "live": {
+      "viewers_now": "Live viewers now",
+      "minutes_today": "Live minutes today",
+      "top_channels": "Top channels",
+      "top_channels_sub": "Live minutes watched today",
+      "minutes_unit": "min",
+      "no_viewing": "No live viewing yet today."
+    }
+  }
+}

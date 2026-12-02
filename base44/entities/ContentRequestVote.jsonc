@@ -1,0 +1,30 @@
+{
+  "name": "ContentRequestVote",
+  "type": "object",
+  "properties": {
+    "content_request_id": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "content_request_id",
+    "account_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": false,
+    "delete": false
+  }
+}

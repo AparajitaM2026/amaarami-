@@ -1,0 +1,58 @@
+{
+  "name": "TitleDailyStat",
+  "type": "object",
+  "properties": {
+    "stat_date": {
+      "type": "string",
+      "format": "date",
+      "description": "UTC day, YYYY-MM-DD."
+    },
+    "title_id": {
+      "type": "string"
+    },
+    "episode_id": {
+      "type": "string"
+    },
+    "market_code": {
+      "type": "string"
+    },
+    "plays": {
+      "type": "number",
+      "default": 0
+    },
+    "unique_profiles": {
+      "type": "number",
+      "default": 0
+    },
+    "watch_seconds": {
+      "type": "number",
+      "default": 0
+    },
+    "completions": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "stat_date",
+    "title_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

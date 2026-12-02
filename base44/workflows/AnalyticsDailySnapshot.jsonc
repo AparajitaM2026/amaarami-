@@ -1,0 +1,48 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "analytics_daily_snapshot",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "build_daily_snapshot": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/cron/analytics-snapshot",
+            "method": "POST",
+            "body": {
+              "days": 1
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Build the daily snapshot",
+            "description": "Computes DailyMetricSnapshot and TitleDailyStat for today"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Every night at 00:30 UTC, rebuilds the analytics snapshots that power the admin dashboard, the reports and the Trending and Top 10 rows.",
+  "name": "Analytics daily snapshot",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "30 0 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

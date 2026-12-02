@@ -1,0 +1,78 @@
+{
+  "name": "Daily jobs",
+  "description": "Every night at 02:00 UTC: trial-ending and renewal reminders, ticket auto-close, the SLA overdue scan, any broadcast that is due, and the Live TV maintenance (contract notices, expired contracts, old programmes).",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 2 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "jobs_daily",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_daily_jobs": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/cron/jobs-daily",
+            "method": "POST",
+            "body": {
+              "scope": "all"
+            }
+          },
+          "then": "run_live_maintenance",
+          "x-base44": {
+            "title": "Run the nightly jobs",
+            "description": "Trials, renewals, ticket auto-close, SLA scan and due broadcasts"
+          }
+        }
+      },
+      {
+        "run_live_maintenance": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/cron/live-daily",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "run_shorts_stats",
+          "x-base44": {
+            "title": "Live TV maintenance",
+            "description": "Contract notices, expired contracts and old programmes"
+          }
+        }
+      },
+      {
+        "run_shorts_stats": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/cron/shorts-daily",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Shorts daily stats",
+            "description": "Roll up clip events, refresh counters, drop events older than 90 days"
+          }
+        }
+      }
+    ]
+  }
+}

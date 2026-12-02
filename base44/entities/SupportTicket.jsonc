@@ -1,0 +1,169 @@
+{
+  "name": "SupportTicket",
+  "type": "object",
+  "properties": {
+    "ticket_number": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "TKT-000001, sequential and unique."
+    },
+    "account_id": {
+      "type": "string",
+      "description": "Empty for a public contact form."
+    },
+    "contact_email": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "contact_name": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "billing",
+        "playback",
+        "account",
+        "content",
+        "technical",
+        "other"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "pink",
+        "yellow",
+        "gray"
+      ],
+      "default": "other"
+    },
+    "subject": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "pending_customer",
+        "pending_internal",
+        "resolved",
+        "closed"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "purple",
+        "green",
+        "gray"
+      ],
+      "default": "open"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "low",
+        "normal",
+        "high",
+        "urgent"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "red"
+      ],
+      "default": "normal"
+    },
+    "assigned_to_user_id": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "help_centre",
+        "account",
+        "player",
+        "public_form",
+        "admin"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "gray",
+        "pink"
+      ],
+      "default": "help_centre"
+    },
+    "context": {
+      "type": "object",
+      "description": "Captured by the backend: plan, market, country, device, last playback error."
+    },
+    "first_response_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resolved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "closed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_customer_reply_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_staff_reply_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sla_due_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "csat_rating": {
+      "type": "number"
+    },
+    "csat_comment": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "request_ip_hash": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "requester_user_id": {
+      "type": "string",
+      "description": "The signed-in user who filed a public ticket, when there is one."
+    }
+  },
+  "required": [
+    "ticket_number",
+    "contact_email",
+    "subject",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

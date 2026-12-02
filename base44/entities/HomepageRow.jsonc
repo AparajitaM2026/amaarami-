@@ -1,0 +1,102 @@
+{
+  "name": "HomepageRow",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "row_type": {
+      "type": "string",
+      "enum": [
+        "curated",
+        "genre",
+        "new",
+        "trending",
+        "top10",
+        "collection",
+        "continue_watching",
+        "my_list",
+        "because_you_watched",
+        "live_now",
+        "live_channels",
+        "shorts"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "yellow",
+        "pink",
+        "blue",
+        "gray",
+        "gray",
+        "gray",
+        "green",
+        "red",
+        "purple"
+      ]
+    },
+    "source_ref_id": {
+      "type": "string",
+      "description": "genre_id for a genre row, collection_id for a collection row."
+    },
+    "live_category": {
+      "type": "string",
+      "maxLength": 30,
+      "description": "live_channels rows only: show one channel category. Empty means every channel."
+    },
+    "sort_order": {
+      "type": "number"
+    },
+    "target_markets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Market codes. Empty means every market."
+    },
+    "is_kids_row": {
+      "type": "boolean",
+      "default": false
+    },
+    "max_items": {
+      "type": "number",
+      "default": 20
+    },
+    "active_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "active_to": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "name",
+    "row_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

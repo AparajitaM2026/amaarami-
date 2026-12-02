@@ -1,0 +1,82 @@
+{
+  "name": "ProviderConfig",
+  "type": "object",
+  "properties": {
+    "capability": {
+      "type": "string",
+      "enum": [
+        "payments",
+        "video",
+        "drm",
+        "email",
+        "sms",
+        "whatsapp",
+        "push",
+        "geo",
+        "search",
+        "recommendations",
+        "analytics_events"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple",
+        "pink",
+        "yellow",
+        "green",
+        "blue",
+        "gray",
+        "purple",
+        "pink",
+        "yellow"
+      ]
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "simulated",
+        "sandbox",
+        "live"
+      ],
+      "enumColors": [
+        "purple",
+        "yellow",
+        "green"
+      ],
+      "default": "simulated"
+    },
+    "is_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "public_settings": {
+      "type": "object",
+      "description": "Never secrets."
+    }
+  },
+  "required": [
+    "capability",
+    "provider_name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "profile_id": {
+      "type": "string"
+    },
+    "notification_type": {
+      "type": "string",
+      "enum": [
+        "release",
+        "new_episode",
+        "account",
+        "system"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "yellow",
+        "gray"
+      ]
+    },
+    "template_key": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "The NotificationTemplate key this message came from, e.g. support.ticket_received. Shown as KEY in the delivery log."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "link": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "read_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "campaign_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_id",
+    "notification_type",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

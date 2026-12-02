@@ -1,0 +1,55 @@
+{
+  "name": "RolePermission",
+  "type": "object",
+  "properties": {
+    "staff_role_id": {
+      "type": "string"
+    },
+    "module": {
+      "type": "string",
+      "description": "One of PERMISSION_MODULE, equal to the admin sidebar keys."
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "red",
+        "purple",
+        "gray"
+      ]
+    }
+  },
+  "required": [
+    "staff_role_id",
+    "module",
+    "action"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

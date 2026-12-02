@@ -1,0 +1,97 @@
+{
+  "name": "PlaybackSession",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string"
+    },
+    "profile_id": {
+      "type": "string"
+    },
+    "device_id": {
+      "type": "string"
+    },
+    "content_type": {
+      "type": "string",
+      "enum": [
+        "vod",
+        "live"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "vod",
+      "description": "A live channel session holds one stream slot exactly like VOD."
+    },
+    "title_id": {
+      "type": "string"
+    },
+    "episode_id": {
+      "type": "string"
+    },
+    "channel_id": {
+      "type": "string",
+      "description": "Set when content_type is live."
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_heartbeat_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "ended",
+        "expired",
+        "revoked"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "yellow",
+        "red"
+      ],
+      "default": "active"
+    },
+    "country": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 code at playback time."
+    },
+    "token_ref": {
+      "type": "string",
+      "description": "Identifier of the short-lived playback token."
+    }
+  },
+  "required": [
+    "account_id",
+    "profile_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "Market",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "maxLength": 12,
+      "description": "Uppercase pricing-region code, unique, e.g. GLOBAL, IN, AE, NG."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "currency": {
+      "type": "string",
+      "description": "ISO 4217 code; must be one of app.supported_currencies."
+    },
+    "billing_entity_id": {
+      "type": "string"
+    },
+    "countries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "ISO 3166-1 alpha-2 codes. Empty for the default market."
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": false
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "sort_order": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "code",
+    "name",
+    "currency"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Language",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "maxLength": 5,
+      "description": "ISO 639-1 code, unique."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "native_name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "is_ui_language": {
+      "type": "boolean",
+      "default": false
+    },
+    "is_rtl": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "code",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

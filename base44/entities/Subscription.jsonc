@@ -1,0 +1,123 @@
+{
+  "name": "Subscription",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string"
+    },
+    "plan_price_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "trialing",
+        "active",
+        "past_due",
+        "grace",
+        "cancelled",
+        "expired"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "purple",
+        "gray",
+        "red"
+      ],
+      "default": "trialing"
+    },
+    "current_period_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "current_period_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trial_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "grace_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cancel_at_period_end": {
+      "type": "boolean",
+      "default": false
+    },
+    "cancelled_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cancel_reason": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "pending_plan_price_id": {
+      "type": "string",
+      "description": "A scheduled downgrade, applied at the next renewal."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "web",
+        "admin",
+        "gift",
+        "telco",
+        "b2b"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "yellow",
+        "green"
+      ],
+      "default": "web"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_subscription_id": {
+      "type": "string"
+    },
+    "retry_count": {
+      "type": "number",
+      "default": 0
+    },
+    "next_retry_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "is_simulated": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "account_id",
+    "plan_price_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

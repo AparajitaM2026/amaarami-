@@ -1,0 +1,101 @@
+{
+  "name": "Banner",
+  "type": "object",
+  "properties": {
+    "title_id": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "subheadline": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "cta_label": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "cta_action": {
+      "type": "string",
+      "enum": [
+        "play",
+        "details"
+      ],
+      "enumColors": [
+        "green",
+        "blue"
+      ],
+      "default": "play"
+    },
+    "image_key": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Optional. Falls back to the title's primary hero, then landscape artwork."
+    },
+    "mobile_image_key": {
+      "type": "string"
+    },
+    "mobile_image_url": {
+      "type": "string",
+      "description": "Optional. Falls back to the title's mobile_hero artwork."
+    },
+    "target_markets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Market codes. Empty means every market."
+    },
+    "plan_tiers": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Empty means every plan tier."
+    },
+    "is_kids_only": {
+      "type": "boolean",
+      "default": false
+    },
+    "sort_order": {
+      "type": "number"
+    },
+    "active_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "active_to": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "title_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

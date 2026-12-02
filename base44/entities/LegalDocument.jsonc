@@ -1,0 +1,61 @@
+{
+  "name": "LegalDocument",
+  "type": "object",
+  "properties": {
+    "doc_type": {
+      "type": "string",
+      "enum": [
+        "privacy",
+        "terms",
+        "refund",
+        "grievance",
+        "cookies"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "yellow",
+        "gray"
+      ]
+    },
+    "market": {
+      "type": "string",
+      "description": "Market code the document applies to."
+    },
+    "language_code": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "doc_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

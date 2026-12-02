@@ -1,0 +1,91 @@
+{
+  "name": "Profile",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 30
+    },
+    "avatar_id": {
+      "type": "string"
+    },
+    "is_kids": {
+      "type": "boolean",
+      "default": false
+    },
+    "maturity_rating_id": {
+      "type": "string"
+    },
+    "pin_hash": {
+      "type": "string"
+    },
+    "pin_failed_attempts": {
+      "type": "number",
+      "default": 0
+    },
+    "pin_locked_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ui_language": {
+      "type": "string",
+      "default": "en"
+    },
+    "audio_language": {
+      "type": "string"
+    },
+    "subtitle_language": {
+      "type": "string"
+    },
+    "autoplay_next": {
+      "type": "boolean",
+      "default": true
+    },
+    "autoplay_previews": {
+      "type": "boolean",
+      "default": true
+    },
+    "is_primary": {
+      "type": "boolean",
+      "default": false
+    },
+    "is_archived": {
+      "type": "boolean",
+      "default": false,
+      "description": "Archived when an account goes over its profile limit. Keeps the row and its history, frees the slot."
+    },
+    "archived_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "account_id",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "CouponRedemption",
+  "type": "object",
+  "properties": {
+    "coupon_id": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "subscription_id": {
+      "type": "string"
+    },
+    "discount_minor": {
+      "type": "number",
+      "default": 0
+    },
+    "currency": {
+      "type": "string"
+    },
+    "cycles_remaining": {
+      "type": "number",
+      "default": 0
+    },
+    "redeemed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "coupon_id",
+    "account_id",
+    "redeemed_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

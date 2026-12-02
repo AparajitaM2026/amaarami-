@@ -1,0 +1,78 @@
+{
+  "name": "PlanPrice",
+  "type": "object",
+  "properties": {
+    "plan_id": {
+      "type": "string"
+    },
+    "market_code": {
+      "type": "string",
+      "description": "Market.code, e.g. GLOBAL, IN, AE."
+    },
+    "billing_entity_id": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string",
+      "description": "ISO 4217 code."
+    },
+    "period": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "quarterly",
+        "annual"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ],
+      "default": "monthly"
+    },
+    "amount_minor": {
+      "type": "number",
+      "description": "Integer amount in the currency's minor unit, tax inclusive."
+    },
+    "is_tax_inclusive": {
+      "type": "boolean",
+      "default": true
+    },
+    "trial_days": {
+      "type": "number",
+      "default": 0
+    },
+    "provider_price_ref": {
+      "type": "string"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "plan_id",
+    "market_code",
+    "currency",
+    "period",
+    "amount_minor"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

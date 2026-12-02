@@ -1,0 +1,70 @@
+{
+  "name": "LicenceWindow",
+  "type": "object",
+  "properties": {
+    "title_id": {
+      "type": "string"
+    },
+    "licensor_id": {
+      "type": "string"
+    },
+    "start_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "territories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "ISO 3166-1 alpha-2 codes. Empty means worldwide."
+    },
+    "is_exclusive": {
+      "type": "boolean",
+      "default": false
+    },
+    "allowed_plan_tiers": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Empty means every plan."
+    },
+    "clip_rights": {
+      "type": "boolean",
+      "default": true,
+      "description": "May we cut and publish clips (Shorts) from this title while the window runs?"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "title_id",
+    "start_at",
+    "end_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "name": "PlaybackProgress",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "title_id": {
+      "type": "string"
+    },
+    "episode_id": {
+      "type": "string",
+      "description": "Empty for a movie."
+    },
+    "position_sec": {
+      "type": "number",
+      "default": 0
+    },
+    "duration_sec": {
+      "type": "number",
+      "default": 0
+    },
+    "percent_watched": {
+      "type": "number",
+      "default": 0
+    },
+    "is_completed": {
+      "type": "boolean",
+      "default": false
+    },
+    "is_hidden_from_history": {
+      "type": "boolean",
+      "default": false
+    },
+    "last_watched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "device_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "profile_id",
+    "title_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

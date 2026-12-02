@@ -1,0 +1,46 @@
+{
+  "name": "Live health check",
+  "description": "Every 15 minutes: probe every active channel's manifest, keep the health history, and tell admins once when a channel goes down and once when it recovers.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/15 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "live_health_check",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sweep_channels": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/cron/live-health",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Check every live channel",
+            "description": "Manifest probes, health history, down and recovery alerts"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "Account",
+  "type": "object",
+  "properties": {
+    "owner_user_id": {
+      "type": "string"
+    },
+    "billing_entity_id": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 code of any country, detected by the GeoProvider."
+    },
+    "market_code": {
+      "type": "string",
+      "description": "The Market this account is priced in."
+    },
+    "currency": {
+      "type": "string",
+      "description": "ISO 4217 code, taken from the market."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended",
+        "closed",
+        "merged"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "gray",
+        "purple"
+      ],
+      "default": "active"
+    },
+    "merged_into": {
+      "type": "string",
+      "description": "The account this duplicate was merged into. A merged account is never shown or used again."
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "owner_user_id",
+    "billing_entity_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

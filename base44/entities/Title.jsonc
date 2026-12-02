@@ -1,0 +1,132 @@
+{
+  "name": "Title",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "movie",
+        "series"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Unique, lowercase, dash separated."
+    },
+    "original_title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "release_year": {
+      "type": "number"
+    },
+    "runtime_min": {
+      "type": "number",
+      "description": "Movies only."
+    },
+    "maturity_rating_id": {
+      "type": "string"
+    },
+    "original_language_code": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "scheduled",
+        "published",
+        "unpublished",
+        "archived"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "purple",
+        "green",
+        "pink",
+        "gray"
+      ],
+      "default": "draft"
+    },
+    "publish_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "unpublish_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "territory_mode": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "block"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "default": "allow"
+    },
+    "territories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "ISO 3166-1 alpha-2 codes. allow + empty = worldwide."
+    },
+    "min_plan_tier": {
+      "type": "number",
+      "default": 1
+    },
+    "is_original": {
+      "type": "boolean",
+      "default": false
+    },
+    "intro_start_sec": {
+      "type": "number"
+    },
+    "intro_end_sec": {
+      "type": "number"
+    },
+    "credits_start_sec": {
+      "type": "number"
+    },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "type",
+    "slug",
+    "original_title"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

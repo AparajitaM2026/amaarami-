@@ -1,0 +1,78 @@
+{
+  "name": "PaymentMethod",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_method_ref": {
+      "type": "string",
+      "description": "The provider's own token. Never a card number."
+    },
+    "method_type": {
+      "type": "string",
+      "enum": [
+        "card",
+        "upi",
+        "wallet",
+        "bank_transfer",
+        "mobile_money"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "yellow",
+        "pink"
+      ]
+    },
+    "brand": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "last4": {
+      "type": "string",
+      "maxLength": 4
+    },
+    "expiry_month": {
+      "type": "number"
+    },
+    "expiry_year": {
+      "type": "number"
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": true
+    },
+    "is_simulated": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "account_id",
+    "provider",
+    "method_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "EpgProgramme",
+  "type": "object",
+  "properties": {
+    "channel_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "start_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Stored in UTC; the admin enters it in a chosen timezone."
+    },
+    "end_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "genre": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "maturity_rating_id": {
+      "type": "string"
+    },
+    "image": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "csv",
+        "xmltv"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ],
+      "default": "manual"
+    }
+  },
+  "required": [
+    "channel_id",
+    "title",
+    "start_at",
+    "end_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    }
+  }
+}

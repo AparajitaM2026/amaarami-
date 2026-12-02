@@ -1,0 +1,51 @@
+{
+  "name": "TitleLocalization",
+  "type": "object",
+  "properties": {
+    "title_id": {
+      "type": "string"
+    },
+    "language_code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "synopsis_short": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "synopsis_long": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "tagline": {
+      "type": "string",
+      "maxLength": 120
+    }
+  },
+  "required": [
+    "title_id",
+    "language_code",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

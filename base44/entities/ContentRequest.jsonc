@@ -1,0 +1,91 @@
+{
+  "name": "ContentRequest",
+  "type": "object",
+  "properties": {
+    "requested_title": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "normalised_key": {
+      "type": "string",
+      "maxLength": 160,
+      "description": "Lowercase, no punctuation or leading articles \u2014 used for duplicate detection."
+    },
+    "content_type": {
+      "type": "string",
+      "enum": [
+        "movie",
+        "series",
+        "unknown"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray"
+      ],
+      "default": "unknown"
+    },
+    "year": {
+      "type": "number"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "under_review",
+        "planned",
+        "added",
+        "declined"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "purple",
+        "green",
+        "red"
+      ],
+      "default": "new"
+    },
+    "vote_count": {
+      "type": "number",
+      "default": 1
+    },
+    "linked_title_id": {
+      "type": "string"
+    },
+    "admin_note": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "requested_by_account_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "requested_title",
+    "normalised_key",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}

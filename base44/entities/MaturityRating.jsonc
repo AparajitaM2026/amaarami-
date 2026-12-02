@@ -1,0 +1,39 @@
+{
+  "name": "MaturityRating",
+  "type": "object",
+  "properties": {
+    "rating_system": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "min_age": {
+      "type": "number"
+    },
+    "description": {
+      "type": "string"
+    },
+    "sort_order": {
+      "type": "number"
+    }
+  },
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "platform_function"
+      }
+    },
+    "delete": false
+  }
+}
