@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, Clock } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Button } from "@/components/ui/DsButton";
 import { Badge } from "@/components/ui/DsBadge";
 import { Select } from "@/components/ui/DsFields";
 import { Skeleton } from "@/components/ui/DsSkeleton";
@@ -47,7 +46,6 @@ export function SupportTicketDetailPage({ ticketId }) {
   if (query.isError) return <ErrorState message={query.error?.message} onRetry={query.refetch} />;
 
   const assignees = staff.data?.assignees ?? [];
-  const planName = subscriber.data?.subscription?.plan_name ?? ticket.context?.plan ?? "";
   const when = (value) =>
     value ? formatLocal(value, { dateStyle: "medium", timeStyle: "short" }) : "—";
 
@@ -105,7 +103,6 @@ export function SupportTicketDetailPage({ ticketId }) {
           <TicketThread messages={query.data.messages} customerLabel={ticket.contact_name || ticket.contact_email} />
           <StaffReplyComposer
             ticket={ticket}
-            planName={planName}
             canned={(canned.data?.items ?? []).filter((row) => row.is_active !== false)}
             busy={reply.isPending}
             onSubmit={send}

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ADMIN_NAV, DEV_NAV } from "@/config/adminNav";
+import { FREE_ACCESS } from "@/config/access";
 import { useAccess } from "@/hooks/useAccess";
 import { useEnvironment } from "@/hooks/useEnvironment";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,7 @@ export function AdminSidebar({ collapsed = false, onNavigate, className }) {
 
   // Developer tools: the real Super Admin only, and never while viewing as
   // another role.
-  const canSeeDevTools = !isProduction && access.isSuperAdmin && !access.viewAs;
+  const canSeeDevTools = !FREE_ACCESS && !isProduction && access.isSuperAdmin && !access.viewAs;
 
   if (canSeeDevTools) {
     sections.push({
@@ -56,14 +57,14 @@ export function AdminSidebar({ collapsed = false, onNavigate, className }) {
                   <Link
                     to={item.path}
                     data-nav-key={item.key}
-                    title={collapsed ? t(item.labelKey) : undefined}
+                    title={collapsed ? item.label || t(item.labelKey) : undefined}
                     onClick={onNavigate}
                     activeOptions={{ exact: item.path === "/admin" }}
                     className={cn(itemBase, collapsed && "justify-center px-0")}
                     activeProps={{ className: cn(itemBase, itemActive, collapsed && "justify-center px-0") }}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {collapsed ? null : <span className="truncate">{t(item.labelKey)}</span>}
+                    {collapsed ? null : <span className="truncate">{item.label || t(item.labelKey)}</span>}
                   </Link>
                 </li>
               );

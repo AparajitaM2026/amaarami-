@@ -4,26 +4,21 @@ import { Plus, Radio } from "lucide-react";
 import { Button } from "@/components/ui/DsButton";
 import { Input, Select } from "@/components/ui/DsFields";
 import { Badge } from "@/components/ui/DsBadge";
-import { useLiveChannels, useLiveMutations, useLiveOptions } from "@/hooks/useLiveAdmin";
+import { useLiveChannels, useLiveOptions } from "@/hooks/useLiveAdmin";
 import { LIVE_CATEGORY_LABELS, HEALTH_LABELS, STATUS_LABELS, contractTone } from "@/components/admin/live/liveMeta";
 
 /**
  * Admin → Content → Live channels.
- * Contract end turns amber at 30 days and red once expired — the same dates the
- * backend refuses activation on.
+ * Contract end turns amber at 30 days and red once expired.
  */
 export function LiveChannelsPage() {
   const navigate = useNavigate();
   const [filters, setFilters] = useState({ q: "", status: "", category: "", health: "" });
   const options = useLiveOptions();
   const list = useLiveChannels(filters);
-  const { seedTest } = useLiveMutations();
-  const [seeding, setSeeding] = useState(false);
 
   const rows = list.data?.channels ?? [];
   const canManage = options.data?.can_manage !== false;
-  const isProduction = options.data?.environment === "production";
-  const plans = options.data?.plans ?? [];
 
   const statusOptions = useMemo(
     () => [{ value: "", label: "All statuses" }, ...(options.data?.statuses ?? []).map((value) => ({ value, label: STATUS_LABELS[value] ?? value }))],
@@ -38,36 +33,18 @@ export function LiveChannelsPage() {
     [],
   );
 
-  const planLabel = (tier) => {
-    const plan = plans.find((row) => Number(row.tier_rank) === Number(tier));
-    return plan ? plan.name : `Tier ${tier}`;
-  };
-
-  const onSeed = async () => {
-    setSeeding(true);
-    try {
-      await seedTest.mutateAsync();
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   return (
-    <div className="page-top page-x pb-16">
+    <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-d3 text-ink">Live channels</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Every channel needs a licence, a contract and a working manifest before it can go live.
+            Live TV on the site. Streams are checked every 15 minutes.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {!isProduction && canManage ? (
-            <Button variant="secondary" onClick={onSeed} loading={seeding}>
-              Add test channel
-            </Button>
-          ) : null}
           <Button
+            disabled={!canManage}
             onClick={() =>
               navigate({ to: "/admin/content/live-channels/$channelId", params: { channelId: "new" } })
             }
@@ -77,25 +54,6 @@ export function LiveChannelsPage() {
           </Button>
         </div>
       </div>
-
-      <section className="mt-6 rounded-card border border-line bg-surface p-4">
-        <p className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-subtle">
-          Before handover
-        </p>
-        <ul className="mt-2 grid gap-1.5 text-sm text-ink-muted sm:grid-cols-2">
-          {[
-            "Replace placeholder channels and logos with signed channels",
-            "Every channel has a signed contract inside its licence window",
-            "Run the stream health check on every channel",
-            "Archive the TEST channels so they never reach production",
-          ].map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
-              {item}
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Input
@@ -131,7 +89,7 @@ export function LiveChannelsPage() {
       ) : null}
 
       <div className="mt-6 overflow-x-auto rounded-card border border-line bg-surface">
-        <table className="w-full min-w-[960px] text-left text-sm">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="border-b border-line text-[12px] uppercase tracking-[0.06em] text-ink-subtle">
             <tr>
               <th className="px-4 py-3 font-medium">Channel</th>
@@ -139,23 +97,21 @@ export function LiveChannelsPage() {
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 font-medium">Health</th>
               <th className="px-4 py-3 font-medium">Contract ends</th>
-              <th className="px-4 py-3 font-medium">Countries</th>
-              <th className="px-4 py-3 font-medium">Min plan</th>
               <th className="px-4 py-3 text-end font-medium">Viewers today</th>
             </tr>
           </thead>
           <tbody>
             {list.isLoading ? (
               <tr>
-                <td colSpan={8} className="px-4 py-10 text-center text-ink-muted">
+                <td colSpan={6} className="px-4 py-10 text-center text-ink-muted">
                   Loading channels…
                 </td>
               </tr>
             ) : null}
             {!list.isLoading && !rows.length ? (
               <tr>
-                <td colSpan={8} className="px-4 py-12 text-center text-ink-muted">
-                  No channels yet. Add the test channel to try Live TV end to end.
+                <td colSpan={6} className="px-4 py-12 text-center text-ink-muted">
+                  No channels match.
                 </td>
               </tr>
             ) : null}
@@ -190,11 +146,6 @@ export function LiveChannelsPage() {
                       <Badge variant={channel.status === "active" ? "success" : channel.status === "suspended" ? "danger" : "neutral"}>
                         {STATUS_LABELS[channel.status] ?? channel.status}
                       </Badge>
-                      {channel.is_test ? (
-                        <Badge variant="warning" className="uppercase tracking-[0.06em]">
-                          TEST – not licensed
-                        </Badge>
-                      ) : null}
                     </span>
                   </td>
                   <td className="px-4 py-3">
@@ -203,11 +154,6 @@ export function LiveChannelsPage() {
                     </Badge>
                   </td>
                   <td className={`px-4 py-3 ${tone.className}`}>{tone.label}</td>
-                  <td className="px-4 py-3 text-ink-muted">
-                    {channel.allowed_countries?.length ? `${channel.allowed_countries.length} allowed` : "All"}
-                    {channel.blocked_countries?.length ? ` · ${channel.blocked_countries.length} blocked` : ""}
-                  </td>
-                  <td className="px-4 py-3 text-ink-muted">{planLabel(channel.min_plan_tier)}</td>
                   <td className="px-4 py-3 text-end text-ink">{channel.viewers_today ?? 0}</td>
                 </tr>
               );

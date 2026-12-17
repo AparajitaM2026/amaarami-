@@ -55,6 +55,7 @@ export function HomePage() {
       imageUrl: banner.image_url || banner.mobile_image_url,
       slug: banner.slug,
       videoUrl: banner.videoUrl || banner.video_url || "",
+      videoBars: banner.video_bars ?? 0,
       logoUrl: banner.logoUrl || banner.logo_url || "",
     }))
     .filter((slide) => slide.title || slide.imageUrl);

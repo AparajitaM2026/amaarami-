@@ -12,17 +12,11 @@ export const shortsAdminService = {
   titles: (q = "") => admin("titles", { q }),
   save: (input) => admin(input.short_id ? "update" : "create", input),
   submit: (short_id, comment = "") => admin("submit", { short_id, comment }),
-  approve: (short_id) => admin("approve", { short_id }),
   reject: (short_id, reason) => admin("reject", { short_id, reason }),
-  publish: (short_id, publish_at) => admin("publish", { short_id, publish_at }),
+  publish: (short_id) => admin("publish", { short_id }),
   archive: (short_id) => admin("archive", { short_id }),
   bulk: (ids, status) => admin("bulk", { ids, status }),
-  feature: (short_id, is_featured, featured_rank) =>
-    admin("feature", { short_id, is_featured, featured_rank }),
-  addSubtitle: (input) => admin("subtitle_add", input),
-  stats: ({ short_id, period_days, short_type } = {}) =>
-    call("shorts_stats", { short_id, period_days, short_type }),
-  ensureOwnProduction: () => admin("own_production"),
+  stats: () => call("shorts_stats"),
 };
 
 export default shortsAdminService;

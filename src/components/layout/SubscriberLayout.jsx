@@ -4,6 +4,7 @@ import { SubscriberFooter } from "@/components/layout/SubscriberFooter";
 import { SubscriberHeader } from "@/components/layout/SubscriberHeader";
 import { SubscriberGuard } from "@/components/profile/SubscriberGuard";
 import { PaymentFailedBanner } from "@/components/subscriber/PaymentFailedBanner";
+import { FREE_ACCESS } from "@/config/access";
 import { usePwa } from "@/components/pwa/PwaProvider";
 import { t } from "@/i18n";
 
@@ -48,7 +49,7 @@ export function SubscriberLayout({ children }) {
       ) : null}
 
       <SubscriberGuard>
-        <PaymentFailedBanner />
+        {FREE_ACCESS ? null : <PaymentFailedBanner />}
         <main id="main" className="flex-1 pb-20 sm:pb-0">{children ?? <Outlet />}</main>
       </SubscriberGuard>
 

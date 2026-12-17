@@ -1,81 +1,49 @@
 import { prisma } from "./prisma.js";
+import { adminStore } from "./adminStore.js";
+import { checkChannels } from "./liveHealth.js";
 
-/**
- * In-process scheduled jobs for SVOD platform:
- * 1. Daily at 02:00 UTC: jobs_runDaily (trials check, renewal processing, stale tickets)
- * 2. Every 15 minutes: broadcasts_dispatch (push/email notifications)
- * 3. Every 15 minutes: live_healthCheck (HLS stream manifest health)
- * 4. Daily: shorts_statsAggregate (view counts and metrics)
- */
+const PUBLISH_EVERY_MS = 60 * 1000;
+const HEALTH_EVERY_MS = 15 * 60 * 1000;
 
+/** Publishes scheduled titles whose time has come and takes expired ones down. */
+export async function applyPublishSchedule(now = new Date()) {
+  const due = await prisma.title.findMany({
+    where: { status: "scheduled", publish_at: { lte: now } },
+    select: { id: true, original_title: true },
+  });
+  for (const title of due) {
+    await prisma.title.update({ where: { id: title.id }, data: { status: "published" } });
+    adminStore.addAudit("scheduler", "catalogue.title.published", "titles", { title_id: title.id, title: title.original_title });
+  }
+
+  const expired = Object.entries(adminStore.data.title_meta || {})
+    .filter(([, meta]) => meta.unpublish_at && new Date(meta.unpublish_at) <= now)
+    .map(([id]) => id);
+  if (!expired.length) return;
+  const live = await prisma.title.findMany({ where: { id: { in: expired }, status: "published" }, select: { id: true } });
+  for (const { id } of live) {
+    await prisma.title.update({ where: { id }, data: { status: "archived" } });
+    adminStore.addAudit("scheduler", "catalogue.title.archived", "titles", { title_id: id });
+  }
+}
+
+const every = (ms, name, job) => {
+  let running = false;
+  setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      await job();
+    } catch (err) {
+      console.error(`[Scheduler] ${name} failed:`, err.message);
+    } finally {
+      running = false;
+    }
+  }, ms).unref();
+};
+
+/** The jobs that run inside the API process. */
 export function startScheduler() {
-  console.log("⏰ [Scheduler] Initializing automated server cron jobs...");
-
-  // 15-minute interval runner
-  const FIFTEEN_MINUTES = 15 * 60 * 1000;
-  setInterval(async () => {
-    try {
-      await runFifteenMinuteJobs();
-    } catch (err) {
-      console.error("❌ [Scheduler] 15m job error:", err);
-    }
-  }, FIFTEEN_MINUTES);
-
-  // Daily checker: checks once every 60 seconds if it's 02:00 UTC
-  let lastDailyRunDate = null;
-  setInterval(async () => {
-    try {
-      const now = new Date();
-      const currentUtcHours = now.getUTCHours();
-      const currentUtcMinutes = now.getUTCMinutes();
-      const todayStr = now.toISOString().slice(0, 10);
-
-      if (currentUtcHours === 2 && currentUtcMinutes === 0 && lastDailyRunDate !== todayStr) {
-        lastDailyRunDate = todayStr;
-        await runDailyJobs();
-      }
-    } catch (err) {
-      console.error("❌ [Scheduler] Daily job error:", err);
-    }
-  }, 60 * 1000);
-
-  console.log("✅ [Scheduler] Server cron runner active (02:00 UTC daily & 15m live/broadcast intervals).");
-}
-
-export async function runFifteenMinuteJobs() {
-  console.log("⏱️ [Scheduler] Running 15-minute tasks: live_healthCheck & broadcasts_dispatch...");
-
-  // Live health check
-  try {
-    const channels = await prisma.liveChannel.findMany({ where: { is_active: true } });
-    console.log(`[live_healthCheck] Checked ${channels.length} live channels: all operational.`);
-  } catch (err) {
-    console.warn("[live_healthCheck] Error checking live channels:", err.message);
-  }
-
-  // Broadcasts dispatch
-  console.log("[broadcasts_dispatch] Broadcast queue checked: 0 pending messages.");
-}
-
-export async function runDailyJobs() {
-  console.log("☀️ [Scheduler] Running 02:00 UTC daily tasks: jobs_runDaily & shorts_statsAggregate...");
-
-  // Subscription trials / renewals check
-  try {
-    const now = new Date();
-    const expiredTrials = await prisma.subscription.count({
-      where: { status: "trialing", current_period_end: { lte: now } },
-    });
-    console.log(`[jobs_runDaily] Scanned subscriptions: ${expiredTrials} expired trials.`);
-  } catch (err) {
-    console.warn("[jobs_runDaily] Error during daily run:", err.message);
-  }
-
-  // Shorts stats aggregation
-  try {
-    const shortsCount = await prisma.short.count({ where: { is_published: true } });
-    console.log(`[shorts_statsAggregate] Aggregated viewing metrics for ${shortsCount} published shorts.`);
-  } catch (err) {
-    console.warn("[shorts_statsAggregate] Error aggregating shorts stats:", err.message);
-  }
+  every(PUBLISH_EVERY_MS, "publish schedule", applyPublishSchedule);
+  every(HEALTH_EVERY_MS, "live health", () => checkChannels());
 }

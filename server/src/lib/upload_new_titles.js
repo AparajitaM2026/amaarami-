@@ -79,7 +79,9 @@ async function main() {
   if (fs.existsSync(urlsFile)) {
     try {
       uploadedUrls = JSON.parse(fs.readFileSync(urlsFile, 'utf8'));
-    } catch (e) {}
+    } catch (e) {
+        // Best effort: carry on without it.
+      }
   }
 
   // ==========================================

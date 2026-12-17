@@ -13,7 +13,7 @@ function manifestFor(lang) {
   return {
     name: brand.app_name,
     short_name: brand.wordmark.split(/\s+/)[0]?.slice(0, 12) || brand.app_name,
-    description: "A premium streaming service for films and series.",
+    description: "Free Bengali films, web series, shorts and live TV.",
     start_url: "/",
     scope: "/",
     display: "standalone",

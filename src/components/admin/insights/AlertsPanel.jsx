@@ -3,11 +3,10 @@ import { Link } from "@tanstack/react-router";
 import { t } from "@/i18n";
 
 const ALERTS = [
-  { key: "past_due", path: "/admin/monetisation/subscriptions" },
-  { key: "grace", path: "/admin/monetisation/subscriptions" },
-  { key: "licences_expiring", path: "/admin/content/rights" },
-  { key: "unlicensed_published", path: "/admin/content/rights" },
-  { key: "failed_events", path: "/admin/system/integration-events" },
+  { key: "open_tickets", path: "/admin/subscribers/support-tickets" },
+  { key: "live_down", path: "/admin/content/live-channels" },
+  { key: "playback_errors", path: "/admin/content/video-assets" },
+  { key: "in_review", path: "/admin/content/publishing" },
   { key: "data_requests_due", path: "/admin/subscribers/data-requests" },
 ];
 

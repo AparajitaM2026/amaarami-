@@ -15,8 +15,10 @@ import { NotificationBell } from "@/components/subscriber/NotificationBell";
 import { CountrySwitcher } from "@/components/dev/CountrySwitcher";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { usePwa } from "@/components/pwa/PwaProvider";
+import { FREE_ACCESS } from "@/config/access";
 import { useActiveProfile } from "@/components/profile/ActiveProfileContext";
 import { brand } from "@/config/brand";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { useAccess } from "@/hooks/useAccess";
 import { useAuth } from "@/lib/AuthContext";
 import { useScrolled } from "@/hooks/useScrolled";
@@ -26,8 +28,10 @@ import { t } from "@/i18n";
 const NAV_LINKS = [
   { to: "/", labelKey: "nav.home", exact: true },
   { to: "/movies", labelKey: "nav.movies" },
+  { to: "/series", labelKey: "nav.series" },
   { to: "/shorts", labelKey: "nav.shorts" },
   { to: "/new", labelKey: "nav.new_popular" },
+  { to: "/live", labelKey: "nav.live" },
   { to: "/my-list", labelKey: "nav.my_list", requiresAuth: true },
 ];
 
@@ -85,13 +89,9 @@ export function SubscriberHeader() {
           <Link
             to="/"
             aria-label={brand.app_name}
-            className="group/logo flex shrink-0 items-center gap-1.5 font-display text-[12.5px] font-extrabold uppercase tracking-[0.16em] text-ink sm:gap-2 sm:text-[14px] sm:tracking-[0.24em]"
+            className="group/logo flex shrink-0 items-center gap-2"
           >
-            <span
-              aria-hidden="true"
-              className="h-5 w-1.5 rounded-full bg-brand shadow-[0_0_14px_rgba(245,180,0,0.6)] transition-transform duration-250 ease-out group-hover/logo:scale-y-125"
-            />
-            {brand.wordmark}
+            <BrandLogo className="transition-transform duration-200 group-hover/logo:scale-[1.03]" />
           </Link>
 
           {!isKids && !isLoadingAuth ? (
@@ -113,7 +113,7 @@ export function SubscriberHeader() {
 
         <div className="flex items-center gap-1.5">
           <LanguageSwitcher className="me-0.5 px-2 sm:me-2 sm:px-2.5 [&>span]:hidden sm:[&>span]:inline" />
-          <CountrySwitcher className="me-0.5 sm:me-2" />
+          {FREE_ACCESS ? null : <CountrySwitcher className="me-0.5 sm:me-2" />}
 
           {!signedIn ? (
             <VisitorActions />

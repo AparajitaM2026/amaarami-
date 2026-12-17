@@ -38,10 +38,9 @@ export const monetisationService = {
     return adapter.functions.invoke("subscription_get", { id });
   },
 
-  cancelSubscription({ subscription_id, immediately, reason }) {
+  cancelSubscription({ subscription_id, reason }) {
     return adapter.functions.invoke("subscription_adminCancel", {
       subscription_id,
-      immediately,
       reason,
     });
   },
@@ -50,8 +49,8 @@ export const monetisationService = {
     return adapter.functions.invoke("subscription_adminExtend", { subscription_id, days });
   },
 
-  grantComplimentary({ email, plan_id, days }) {
-    return adapter.functions.invoke("subscription_grantComplimentary", { email, plan_id, days });
+  grantComplimentary({ email, days }) {
+    return adapter.functions.invoke("subscription_grantComplimentary", { email, days });
   },
 
   devAction({ subscription_id, action }) {

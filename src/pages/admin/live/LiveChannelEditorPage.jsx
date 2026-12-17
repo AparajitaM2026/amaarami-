@@ -1,19 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
-  ExternalLink,
   Play,
-  Plus,
   RefreshCw,
-  Trash2,
-  Upload,
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/DsButton";
-import { Checkbox, Input, Select, Switch, Textarea } from "@/components/ui/DsFields";
+import { Checkbox, Input, Select, Textarea } from "@/components/ui/DsFields";
 import { Badge } from "@/components/ui/DsBadge";
 import { LogoPreviewTile } from "@/components/admin/live/LogoPreviewTile";
 import { useLiveChannel, useLiveMutations, useLiveOptions } from "@/hooks/useLiveAdmin";
@@ -36,8 +31,6 @@ const TABS = [
   { key: "details", label: "Details" },
   { key: "stream", label: "Stream" },
   { key: "rights", label: "Rights & contract" },
-  { key: "availability", label: "Availability" },
-  { key: "guide", label: "Guide" },
   { key: "health", label: "Health" },
 ];
 
@@ -45,50 +38,25 @@ const EMPTY_DRAFT = {
   name: "",
   slug: "",
   logo: "",
-  logo_on_light: "",
   description: "",
   category: "entertainment",
-  language_id: "",
-  origin_country: "",
   sort_order: 0,
-  is_kids: false,
-  maturity_rating_id: "",
-  min_plan_tier: 1,
-  allowed_countries: [],
-  blocked_countries: [],
   stream_url: "",
-  backup_stream_url: "",
-  stream_type: "fixed",
-  token_config: { method: "query_hmac_sha256", param_name: "token", expiry_seconds: 300, secret_name: "" },
-  licensor_id: "",
+  licensor_name: "",
   contract_ref: "",
   contract_start: "",
   contract_end: "",
-  agreement_file: "",
   signed_confirmed_by: "",
   signed_confirmed_at: "",
-  is_test: false,
 };
-
-const TIMEZONES =
-  typeof Intl !== "undefined" && typeof Intl.supportedValuesOf === "function"
-    ? Intl.supportedValuesOf("timeZone")
-    : ["UTC"];
 
 function dateInput(iso) {
   return iso ? String(iso).slice(0, 10) : "";
 }
 
 function fromChannel(channel) {
-  return {
-    ...EMPTY_DRAFT,
-    ...channel,
-    contract_start: dateInput(channel.contract_start),
-    contract_end: dateInput(channel.contract_end),
-    token_config: channel.token_config ?? EMPTY_DRAFT.token_config,
-    min_plan_tier: Number(channel.min_plan_tier ?? 1),
-    sort_order: Number(channel.sort_order ?? 0),
-  };
+  const draft = Object.fromEntries(Object.entries(EMPTY_DRAFT).map(([key, empty]) => [key, channel[key] ?? empty]));
+  return { ...draft, contract_start: dateInput(channel.contract_start), contract_end: dateInput(channel.contract_end) };
 }
 
 function Section({ title, hint, children }) {
@@ -111,67 +79,6 @@ function Field({ label, hint, children }) {
   );
 }
 
-function CountryPicker({ title, hint, value, onChange, countries }) {
-  const [filter, setFilter] = useState("");
-  const [text, setText] = useState(value.join(", "));
-
-  if (!countries.length) {
-    return (
-      <Field label={title} hint={hint}>
-        <Input
-          value={text}
-          placeholder="IN, LK, BD"
-          onChange={(event) => {
-            setText(event.target.value);
-            onChange(
-              event.target.value
-                .split(",")
-                .map((code) => code.trim().toUpperCase())
-                .filter(Boolean),
-            );
-          }}
-        />
-      </Field>
-    );
-  }
-
-  const visible = countries.filter((code) => code.toLowerCase().includes(filter.toLowerCase()));
-  const toggle = (code) =>
-    onChange(value.includes(code) ? value.filter((item) => item !== code) : [...value, code]);
-
-  return (
-    <div className="grid gap-2">
-      <span className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-subtle">{title}</span>
-      <Input
-        aria-label={`Filter ${title}`}
-        placeholder="Filter countries"
-        value={filter}
-        onChange={(event) => setFilter(event.target.value)}
-      />
-      <div className="max-h-44 overflow-y-auto rounded-field border border-line bg-bg p-2">
-        <div className="grid gap-1 sm:grid-cols-3">
-          {visible.map((code) => (
-            <Checkbox
-              key={code}
-              label={code}
-              checked={value.includes(code)}
-              onCheckedChange={() => toggle(code)}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="flex items-center justify-between text-[12px] text-ink-subtle">
-        <span>{hint}</span>
-        {value.length ? (
-          <button type="button" className="text-brand" onClick={() => onChange([])}>
-            Clear
-          </button>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
 export function LiveChannelEditorPage({ channelId }) {
   const isNew = channelId === "new";
   const navigate = useNavigate();
@@ -179,21 +86,16 @@ export function LiveChannelEditorPage({ channelId }) {
   const channelQuery = useLiveChannel(channelId);
   const data = channelQuery.data;
   const channel = data?.channel ?? null;
-  const { save, activate, suspend, testStream, epgUpsert, epgDelete, epgImport } = useLiveMutations();
+  const { save, activate, suspend, testStream } = useLiveMutations();
 
   const [tab, setTab] = useState("details");
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState(null);
-  const [editingStream, setEditingStream] = useState(false);
   const [testResult, setTestResult] = useState(null);
   const [suspendOpen, setSuspendOpen] = useState(false);
   const [suspendReason, setSuspendReason] = useState("");
 
-  // Guide state
-  const [timeZone, setTimeZone] = useState("UTC");
-  const [slot, setSlot] = useState({ title: "", start_local: "", end_local: "", description: "", genre: "" });
-  const [importState, setImportState] = useState({ open: false, format: "csv", content: "", preview: null, errors: [] });
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
@@ -203,44 +105,7 @@ export function LiveChannelEditorPage({ channelId }) {
     }
   }, [channel, loaded]);
 
-  useEffect(() => {
-    if (!isNew && channel?.timezone_hint) setTimeZone(channel.timezone_hint);
-  }, [channel, isNew]);
-
   const setField = (key, value) => setDraft((previous) => ({ ...previous, [key]: value }));
-  const setToken = (key, value) =>
-    setDraft((previous) => ({ ...previous, token_config: { ...previous.token_config, [key]: value } }));
-
-  const planOptions = useMemo(
-    () =>
-      (options.data?.plans ?? []).map((plan) => ({
-        value: String(plan.tier_rank),
-        label: `${plan.name} (tier ${plan.tier_rank})`,
-      })),
-    [options.data],
-  );
-  const licensorOptions = useMemo(
-    () => [
-      { value: "", label: "Choose a licensor" },
-      ...(options.data?.licensors ?? []).map((row) => ({ value: row.id, label: row.name })),
-    ],
-    [options.data],
-  );
-  const ratingOptions = useMemo(
-    () => [
-      { value: "", label: "Not set" },
-      ...(options.data?.ratings ?? []).map((row) => ({ value: row.id, label: `${row.name} (${row.min_age}+)` })),
-    ],
-    [options.data],
-  );
-  const languageOptions = useMemo(
-    () => [
-      { value: "", label: "Not set" },
-      ...(options.data?.languages ?? []).map((row) => ({ value: row.id, label: row.name })),
-    ],
-    [options.data],
-  );
-  const timeZoneOptions = useMemo(() => TIMEZONES.map((zone) => ({ value: zone, label: zone })), []);
 
   const canManage = options.data?.can_manage !== false;
   const canActivate = options.data?.can_activate === true;
@@ -303,47 +168,6 @@ export function LiveChannelEditorPage({ channelId }) {
     setChecking(false);
   };
 
-  const onUploadAgreement = async (file) => {
-    if (!file) return;
-    await run(async () => {
-      const uploaded = await liveAdminService.uploadAgreement(file);
-      setField("agreement_file", uploaded.file_uri);
-      setMessage({ kind: "ok", text: "Agreement uploaded (stored privately)." });
-    });
-  };
-
-  const onAddSlot = () =>
-    run(async () => {
-      await epgUpsert.mutateAsync({ channel_id: channelId, ...slot, timezone: timeZone });
-      setSlot({ title: "", start_local: "", end_local: "", description: "", genre: "" });
-      setMessage({ kind: "ok", text: "Guide entry added." });
-    });
-
-  const onPreviewImport = () =>
-    run(async () => {
-      const result = await epgImport.mutateAsync({
-        channel_id: channelId,
-        format: importState.format,
-        content: importState.content,
-        timezone: timeZone,
-        commit: false,
-      });
-      setImportState((previous) => ({ ...previous, preview: result, errors: result.errors ?? [] }));
-    });
-
-  const onCommitImport = () =>
-    run(async () => {
-      const result = await epgImport.mutateAsync({
-        channel_id: channelId,
-        format: importState.format,
-        content: importState.content,
-        timezone: timeZone,
-        commit: true,
-      });
-      setImportState({ open: false, format: "csv", content: "", preview: null, errors: [] });
-      setMessage({ kind: "ok", text: `${result.imported} guide entries imported.` });
-    });
-
   const statusBadge = channel ? (
     <Badge variant={channel.status === "active" ? "success" : channel.status === "suspended" ? "danger" : "neutral"}>
       {STATUS_LABELS[channel.status] ?? channel.status}
@@ -351,7 +175,7 @@ export function LiveChannelEditorPage({ channelId }) {
   ) : null;
 
   return (
-    <div className="page-top page-x pb-20">
+    <div className="pb-10">
       <Link to="/admin/content/live-channels" className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Live channels
@@ -362,11 +186,6 @@ export function LiveChannelEditorPage({ channelId }) {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-d3 text-ink">{isNew ? "New channel" : draft.name || "Channel"}</h1>
             {statusBadge}
-            {draft.is_test ? (
-              <Badge variant="warning" className="uppercase tracking-[0.06em]">
-                TEST – not licensed
-              </Badge>
-            ) : null}
           </div>
           {channel ? (
             <p className="mt-1 text-[12px] text-ink-muted">
@@ -436,14 +255,14 @@ export function LiveChannelEditorPage({ channelId }) {
                 )}
                 <span className={item.ok ? "text-ink-muted" : "text-ink"}>
                   {CHECKLIST_LABELS[item.key] ?? item.key}
-                  {item.optional ? " (not required for a test channel)" : ""}
+                  {item.optional ? " (recommended)" : ""}
                 </span>
               </li>
             ))}
           </ul>
           {!checklist.ready ? (
             <p className="mt-2 text-[12px] text-ink-subtle">
-              Activating is blocked until each item passes. Super Admins only.
+              Run a health check first: the channel can go live once its stream answers.
             </p>
           ) : null}
         </div>
@@ -472,7 +291,7 @@ export function LiveChannelEditorPage({ channelId }) {
             <Field label="Name">
               <Input value={draft.name} onChange={(event) => setField("name", event.target.value)} />
             </Field>
-            <Field label="Slug" hint="Used by /live/{slug}. Left empty it follows the name.">
+            <Field label="Address" hint="The channel opens at /live/address. Left empty it follows the name.">
               <Input value={draft.slug} onChange={(event) => setField("slug", event.target.value)} />
             </Field>
             <Field
@@ -482,21 +301,6 @@ export function LiveChannelEditorPage({ channelId }) {
               <Input value={draft.logo} onChange={(event) => setField("logo", event.target.value)} />
             </Field>
             <LogoPreviewTile name={draft.name} logo={draft.logo} />
-            {draft.is_test ? (
-              <p className="flex items-start gap-2 rounded-field border border-warning/40 bg-warning/10 px-3 py-2 text-[13px] text-warning">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                Placeholder – replace with the channel's official logo
-              </p>
-            ) : null}
-            <Field
-              label="Logo for light backgrounds (optional)"
-              hint="Only used if the app ever runs a light theme."
-            >
-              <Input
-                value={draft.logo_on_light ?? ""}
-                onChange={(event) => setField("logo_on_light", event.target.value)}
-              />
-            </Field>
             <Field label="Description">
               <Textarea rows={3} value={draft.description} onChange={(event) => setField("description", event.target.value)} />
             </Field>
@@ -508,9 +312,6 @@ export function LiveChannelEditorPage({ channelId }) {
                 options={Object.entries(LIVE_CATEGORY_LABELS).map(([value, label]) => ({ value, label }))}
               />
             </Field>
-            <Field label="Language">
-              <Select ariaLabel="Language" value={draft.language_id} onValueChange={(value) => setField("language_id", value)} options={languageOptions} />
-            </Field>
             <Field label="Order in the guide">
               <Input
                 type="number"
@@ -518,98 +319,19 @@ export function LiveChannelEditorPage({ channelId }) {
                 onChange={(event) => setField("sort_order", Number(event.target.value))}
               />
             </Field>
-            <Checkbox
-              label="Kids channel"
-              checked={Boolean(draft.is_kids)}
-              onCheckedChange={(checked) => setField("is_kids", Boolean(checked))}
-            />
-            {!isNew ? (
-              <Switch
-                label="Test channel (never active in production)"
-                checked={Boolean(draft.is_test)}
-                onCheckedChange={(checked) => setField("is_test", Boolean(checked))}
-              />
-            ) : null}
           </Section>
         ) : null}
 
         {tab === "stream" ? (
-          <Section title="Stream" hint="Only staff who may manage this channel can see these values.">
-            {!canManage ? (
-              <p className="text-sm text-ink-muted">You do not have permission to see the stream settings.</p>
-            ) : (
-              <>
-                <Field label="Delivery">
-                  <Select
-                    ariaLabel="Delivery type"
-                    value={draft.stream_type}
-                    onValueChange={(value) => setField("stream_type", value)}
-                    options={[
-                      { value: "fixed", label: "Fixed link" },
-                      { value: "tokenised", label: "Tokenised link" },
-                    ]}
-                  />
-                </Field>
-
-                {draft.stream_type === "fixed" ? (
-                  <p className="flex items-start gap-2 rounded-field border border-warning/40 bg-warning/10 px-3 py-2 text-[13px] text-warning">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    Fixed links can be copied and shared. Ask the channel for tokenised links before launch.
-                  </p>
-                ) : null}
-
-                {channel?.has_stream_url && !editingStream ? (
-                  <div className="grid gap-2">
-                    <span className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-subtle">Stream URL</span>
-                    <div className="flex items-center gap-2">
-                      <code className="keep-ltr flex-1 truncate rounded-field border border-line bg-bg px-3 py-2 text-[13px] text-ink-subtle">
-                        ••••••••••••••••••••
-                      </code>
-                      <Button variant="secondary" size="sm" onClick={() => setEditingStream(true)}>
-                        Replace
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <Field label="Stream URL" hint="https HLS master manifest (.m3u8).">
-                    <Input
-                      value={draft.stream_url}
-                      placeholder="https://…/master.m3u8"
-                      onChange={(event) => setField("stream_url", event.target.value)}
-                    />
-                  </Field>
-                )}
-
-                <Field label="Backup stream URL" hint="Tried once if the primary fails.">
+          <Section title="Stream" hint="The HLS link the player opens.">
+                <Field label="Stream URL" hint="An https HLS playlist (.m3u8). Browsers block http:// links on our site.">
                   <Input
-                    value={draft.backup_stream_url}
-                    onChange={(event) => setField("backup_stream_url", event.target.value)}
+                    value={draft.stream_url}
+                    placeholder="https://…/master.m3u8"
+                    disabled={!canManage}
+                    onChange={(event) => setField("stream_url", event.target.value)}
                   />
                 </Field>
-
-                {draft.stream_type === "tokenised" ? (
-                  <>
-                    <Field label="Secret name" hint="The NAME of the Base44 Secret that holds the key. The value is never stored here.">
-                      <Input
-                        value={draft.token_config?.secret_name ?? ""}
-                        onChange={(event) => setToken("secret_name", event.target.value)}
-                      />
-                    </Field>
-                    <Field label="Query parameter">
-                      <Input
-                        value={draft.token_config?.param_name ?? ""}
-                        onChange={(event) => setToken("param_name", event.target.value)}
-                      />
-                    </Field>
-                    <Field label="Link lifetime (seconds)">
-                      <Input
-                        type="number"
-                        value={draft.token_config?.expiry_seconds ?? 300}
-                        onChange={(event) => setToken("expiry_seconds", Number(event.target.value))}
-                      />
-                    </Field>
-                  </>
-                ) : null}
 
                 <div className="flex items-center gap-2">
                   <Button variant="secondary" onClick={onTestStream} loading={testStream.isPending} disabled={!draft.stream_url}>
@@ -636,15 +358,17 @@ export function LiveChannelEditorPage({ channelId }) {
                 <p className="text-[12px] text-ink-subtle">
                   The test runs from our server, so it cannot detect browser playback (CORS) problems.
                 </p>
-              </>
-            )}
           </Section>
         ) : null}
 
         {tab === "rights" ? (
-          <Section title="Rights & contract" hint="A channel cannot be activated without a licence on file.">
+          <Section title="Rights & contract" hint="Keep the licence details here, so you can show that the channel may be streamed.">
             <Field label="Licensor">
-              <Select ariaLabel="Licensor" value={draft.licensor_id} onValueChange={(value) => setField("licensor_id", value)} options={licensorOptions} />
+              <Input
+                value={draft.licensor_name}
+                placeholder="Company that gave the rights"
+                onChange={(event) => setField("licensor_name", event.target.value)}
+              />
             </Field>
             <Field label="Contract reference">
               <Input value={draft.contract_ref} onChange={(event) => setField("contract_ref", event.target.value)} />
@@ -656,39 +380,6 @@ export function LiveChannelEditorPage({ channelId }) {
               <Field label="Contract end">
                 <Input type="date" value={draft.contract_end} onChange={(event) => setField("contract_end", event.target.value)} />
               </Field>
-            </div>
-            <div className="grid gap-2">
-              <span className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-subtle">Signed agreement (PDF)</span>
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-field border border-line bg-surface-elevated px-3 py-2 text-sm text-ink hover:border-white/25">
-                  <Upload className="h-4 w-4" aria-hidden="true" />
-                  Upload
-                  <input
-                    type="file"
-                    accept="application/pdf"
-                    className="hidden"
-                    onChange={(event) => onUploadAgreement(event.target.files?.[0])}
-                  />
-                </label>
-                {draft.agreement_file ? (
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 text-sm text-brand"
-                    onClick={() =>
-                      run(async () => {
-                        const signed = await liveAdminService.agreementUrl(draft.agreement_file);
-                        if (signed?.signed_url) window.open(signed.signed_url, "_blank", "noopener");
-                      })
-                    }
-                  >
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    Open agreement
-                  </button>
-                ) : (
-                  <span className="text-[12px] text-ink-subtle">Nothing uploaded yet.</span>
-                )}
-              </div>
-              <span className="text-[12px] text-ink-subtle">Stored privately; the link is signed for five minutes.</span>
             </div>
             <Checkbox
               label="I confirm a signed contract is on file for this channel"
@@ -703,172 +394,6 @@ export function LiveChannelEditorPage({ channelId }) {
                 Confirmed by {draft.signed_confirmed_by} on {formatSlot(draft.signed_confirmed_at, "UTC")} UTC
               </p>
             ) : null}
-          </Section>
-        ) : null}
-
-        {tab === "availability" ? (
-          <Section title="Availability" hint="Who may watch it, and on which plan.">
-            <Field label="Minimum plan">
-              <Select
-                ariaLabel="Minimum plan"
-                value={String(draft.min_plan_tier ?? 1)}
-                onValueChange={(value) => setField("min_plan_tier", Number(value))}
-                options={planOptions}
-              />
-            </Field>
-            <Field label="Maturity rating">
-              <Select ariaLabel="Maturity rating" value={draft.maturity_rating_id} onValueChange={(value) => setField("maturity_rating_id", value)} options={ratingOptions} />
-            </Field>
-            <CountryPicker
-              title="Allowed countries"
-              hint="Empty means every country."
-              value={draft.allowed_countries}
-              onChange={(value) => setField("allowed_countries", value)}
-              countries={options.data?.countries ?? []}
-            />
-            <CountryPicker
-              title="Blocked countries"
-              hint="Always refused, even if allowed above."
-              value={draft.blocked_countries}
-              onChange={(value) => setField("blocked_countries", value)}
-              countries={options.data?.countries ?? []}
-            />
-          </Section>
-        ) : null}
-
-        {tab === "guide" ? (
-          <Section title="Guide" hint="Times are entered in the timezone below and stored in UTC.">
-            <Field label="Timezone">
-              <Select ariaLabel="Timezone" value={timeZone} onValueChange={setTimeZone} options={timeZoneOptions} />
-            </Field>
-
-            <div className="grid gap-3 rounded-field border border-line bg-bg p-3">
-              <Field label="Add a programme">
-                <Input
-                  placeholder="Programme title"
-                  value={slot.title}
-                  onChange={(event) => setSlot({ ...slot, title: event.target.value })}
-                />
-              </Field>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Starts">
-                  <Input type="datetime-local" value={slot.start_local} onChange={(event) => setSlot({ ...slot, start_local: event.target.value })} />
-                </Field>
-                <Field label="Ends">
-                  <Input type="datetime-local" value={slot.end_local} onChange={(event) => setSlot({ ...slot, end_local: event.target.value })} />
-                </Field>
-              </div>
-              <Button size="sm" onClick={onAddSlot} disabled={!slot.title || isNew} loading={epgUpsert.isPending}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Add to guide
-              </Button>
-            </div>
-
-            <div className="grid gap-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-subtle">
-                  Next 48 hours
-                </span>
-                <Button variant="ghost" size="sm" onClick={() => setImportState({ ...importState, open: !importState.open })}>
-                  Import CSV / XMLTV
-                </Button>
-              </div>
-
-              {importState.open ? (
-                <div className="grid gap-2 rounded-field border border-line bg-bg p-3">
-                  <Select
-                    ariaLabel="Import format"
-                    value={importState.format}
-                    onValueChange={(value) => setImportState({ ...importState, format: value, preview: null, errors: [] })}
-                    options={[
-                      { value: "csv", label: "CSV (title,start,end,description,genre)" },
-                      { value: "xmltv", label: "XMLTV" },
-                    ]}
-                  />
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-brand">
-                    <Upload className="h-4 w-4" aria-hidden="true" />
-                    Choose a file
-                    <input
-                      type="file"
-                      accept=".csv,.xml,text/csv,text/xml,application/xml"
-                      className="hidden"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = () =>
-                          setImportState((previous) => ({
-                            ...previous,
-                            content: String(reader.result ?? ""),
-                            preview: null,
-                            errors: [],
-                          }));
-                        reader.readAsText(file);
-                      }}
-                    />
-                  </label>
-                  <Textarea
-                    rows={3}
-                    placeholder="…or paste the file contents"
-                    value={importState.content}
-                    onChange={(event) => setImportState({ ...importState, content: event.target.value, preview: null })}
-                  />
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="secondary" onClick={onPreviewImport} loading={epgImport.isPending} disabled={!importState.content}>
-                      Preview
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={onCommitImport}
-                      loading={epgImport.isPending}
-                      disabled={!importState.preview || importState.errors.length > 0}
-                    >
-                      Import {importState.preview ? `${importState.preview.valid} rows` : ""}
-                    </Button>
-                  </div>
-                  {importState.preview ? (
-                    <p className="text-[12px] text-ink-muted">
-                      {importState.preview.total} rows read · {importState.preview.valid} valid ·{" "}
-                      {importState.errors.length} with problems
-                    </p>
-                  ) : null}
-                  {importState.errors.length ? (
-                    <ul className="max-h-40 overflow-y-auto text-[12px] text-danger">
-                      {importState.errors.map((error, index) => (
-                        <li key={index}>
-                          Line {error.line}: {error.message}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {(data?.programmes ?? []).length ? (
-                <ul className="divide-y divide-line/60">
-                  {(data?.programmes ?? []).map((row) => (
-                    <li key={row.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                      <span className="min-w-0">
-                        <span className="block truncate text-ink">{row.title}</span>
-                        <span className="block text-[12px] text-ink-subtle">
-                          {formatSlot(row.start_at, timeZone)} – {formatSlot(row.end_at, timeZone)}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={`Delete ${row.title}`}
-                        className="text-ink-subtle hover:text-danger"
-                        onClick={() => run(async () => { await epgDelete.mutateAsync(row.id); })}
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-ink-subtle">No programmes yet.</p>
-              )}
-            </div>
           </Section>
         ) : null}
 
@@ -911,13 +436,10 @@ export function LiveChannelEditorPage({ channelId }) {
 }
 
 const CHECKLIST_LABELS = {
-  licensor: "Licensor chosen",
-  contract_ref: "Contract reference",
+  licensor: "Licensor named",
   contract_dates: "Contract in date",
-  agreement: "Agreement uploaded",
   signed: "Signed confirmation",
-  manifest: "Manifest checked in the last 24 hours",
-  test: "Not a test channel in production",
+  manifest: "Stream answers",
 };
 
 export default LiveChannelEditorPage;

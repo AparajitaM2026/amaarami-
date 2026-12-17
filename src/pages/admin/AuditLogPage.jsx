@@ -63,11 +63,6 @@ export function AuditLogPage() {
       ),
     },
     {
-      key: "actor_role",
-      header: t("admin.audit_page.role"),
-      render: (row) => <span className="text-[13px]">{row.actor_role || "—"}</span>,
-    },
-    {
       key: "actions",
       header: "",
       className: "text-end",
@@ -100,7 +95,7 @@ export function AuditLogPage() {
         <FilterField label={t("admin.audit_page.entity")} className="w-44 space-y-1">
           <Input
             value={draft.entity_type}
-            placeholder="SystemSetting"
+            placeholder="titles"
             onChange={(event) => setDraft({ ...draft, entity_type: event.target.value })}
           />
         </FilterField>

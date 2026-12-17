@@ -28,6 +28,7 @@ import {
   Rows3,
   ScrollText,
   Settings,
+  ShieldCheck,
   ShieldQuestion,
   Tag,
   Ticket,
@@ -38,12 +39,40 @@ import {
   Users,
   Video,
 } from "lucide-react";
+import { FREE_ACCESS } from "@/config/access";
+
+/**
+ * Sections with nothing behind them while the site is free with ads: selling
+ * plans, and tools whose backend was never built. AdminRoute sends their
+ * addresses to the dashboard.
+ */
+const HIDDEN_WHEN_FREE = new Set([
+  "collections",
+  "people",
+  "rights",
+  "plans",
+  "transactions",
+  "invoices",
+  "refunds",
+  "coupons",
+  "campaigns",
+  "notifications",
+  "templates",
+  "analytics",
+  "reports",
+  "staff_roles",
+  "translations",
+  "feature_flags",
+  "providers",
+  "integration_events",
+  "dev_mailbox",
+]);
 
 /**
  * Admin navigation. `key` values are stable — later steps hide items by
  * permission using these exact keys.
  */
-export const ADMIN_NAV = [
+const ALL_SECTIONS = [
   {
     group: "overview",
     labelKey: "admin.groups.overview",
@@ -80,6 +109,7 @@ export const ADMIN_NAV = [
     labelKey: "admin.groups.subscribers",
     items: [
       { key: "subscribers", labelKey: "admin.nav.subscribers", path: "/admin/subscribers/subscribers", Icon: Users },
+      { key: "users", labelKey: "admin.nav.users", path: "/admin/subscribers/users", Icon: ShieldCheck },
       { key: "profiles_devices", labelKey: "admin.nav.profiles_devices", path: "/admin/subscribers/profiles-devices", Icon: MonitorSmartphone },
       { key: "support_tickets", labelKey: "admin.nav.support_tickets", path: "/admin/subscribers/support-tickets", Icon: LifeBuoy },
       { key: "canned_replies", labelKey: "admin.nav.canned_replies", path: "/admin/subscribers/canned-replies", Icon: Mail },
@@ -131,6 +161,11 @@ export const ADMIN_NAV = [
     ],
   },
 ];
+
+export const ADMIN_NAV = ALL_SECTIONS.map((section) => ({
+  ...section,
+  items: section.items.filter((item) => !FREE_ACCESS || !HIDDEN_WHEN_FREE.has(item.key)),
+})).filter((section) => section.items.length > 0);
 
 /**
  * Developer tools shown in the sidebar outside production only. These are not

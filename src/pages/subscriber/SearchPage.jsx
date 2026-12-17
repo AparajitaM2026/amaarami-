@@ -14,10 +14,10 @@ const EMPTY_FILTERS = { type: "", genreId: "", language: "", yearFrom: "", yearT
 const RECENT_LIMIT = 8;
 
 /** Search with debounce, filters and per-profile recent searches. */
-export function SearchPage() {
+export function SearchPage({ initialTerm = "" }) {
   const { activeProfile } = useActiveProfile();
-  const [text, setText] = useState("");
-  const [term, setTerm] = useState("");
+  const [text, setText] = useState(initialTerm);
+  const [term, setTerm] = useState(initialTerm.trim());
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [draft, setDraft] = useState(EMPTY_FILTERS);
   const [recent, setRecent] = useState([]);

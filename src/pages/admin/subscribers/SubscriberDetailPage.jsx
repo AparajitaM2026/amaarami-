@@ -1,22 +1,17 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Eye, LogOut, UserCheck, UserX } from "lucide-react";
+import { ArrowLeft, LogOut, UserCheck, UserX } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/DsButton";
-import { Badge } from "@/components/ui/DsBadge";
 import { Tabs, TabPanel } from "@/components/ui/DsTabs";
 import { Skeleton } from "@/components/ui/DsSkeleton";
 import { ErrorState } from "@/components/ui/States";
-import { Modal } from "@/components/ui/DsModal";
 import { useToast } from "@/components/ui/use-toast";
-import { Textarea } from "@/components/ui/DsFields";
 import {
   OverviewPanel,
   ProfilesPanel,
-  DevicesPanel,
   DataRequestsPanel,
 } from "@/components/admin/subscribers/SubscriberOverviewTab";
-import { SubscriptionPanel, PaymentsPanel } from "@/components/admin/subscribers/SubscriberBillingTab";
 import { ActivityPanel, NotesPanel } from "@/components/admin/subscribers/SubscriberActivityTab";
 import { AccountActionDialog } from "@/components/admin/subscribers/AccountActionDialog";
 import { SubscriberSupportTab } from "@/components/admin/subscribers/SubscriberSupportTab";
@@ -24,30 +19,22 @@ import {
   useAddAccountNote,
   useAdminSubscriber,
   useSubscriberAction,
-  useSubscriberReveal,
 } from "@/hooks/useAdminSubscribers";
 import { useAccess } from "@/hooks/useAccess";
-import { subscriberAdminService } from "@/services/subscriberAdminService";
-import { useRouter } from "@tanstack/react-router";
 import { t } from "@/i18n";
 
 /** /admin/subscribers/subscribers/:accountId — every tab support needs. */
 export function SubscriberDetailPage({ accountId }) {
   const access = useAccess();
   const { toast } = useToast();
-  const router = useRouter();
   const query = useAdminSubscriber(accountId);
-  const reveal = useSubscriberReveal(accountId);
   const action = useSubscriberAction(accountId);
   const note = useAddAccountNote(accountId);
-  const [revealOpen, setRevealOpen] = useState(false);
-  const [revealReason, setRevealReason] = useState("");
   const [dialog, setDialog] = useState({ open: false, action: "suspend" });
 
   const canEdit = access.can("subscribers", "edit");
   // Suspend and reactivate are approval-level, exactly as the backend enforces.
   const canApprove = access.can("subscribers", "approve");
-  const canRefund = access.can("refunds", "create");
 
   if (query.isPending) {
     return (
@@ -64,14 +51,6 @@ export function SubscriberDetailPage({ accountId }) {
   const data = query.data;
   const suspended = data.account.status === "suspended";
 
-  const handleAction = (nextAction) => {
-    if (nextAction === "cancel" || nextAction === "extend" || nextAction === "grant") {
-      router.navigate({ to: "/admin/monetisation/subscriptions" });
-      return;
-    }
-    setDialog({ open: true, action: nextAction });
-  };
-
   return (
     <div>
       <Link
@@ -87,12 +66,6 @@ export function SubscriberDetailPage({ accountId }) {
         subtitle={data.user.email}
         actions={
           <div className="flex flex-wrap gap-2">
-            {data.can_reveal ? (
-              <Button size="sm" variant="secondary" onClick={() => setRevealOpen(true)}>
-                <Eye className="h-4 w-4" aria-hidden="true" />
-                {t("subscribers.detail.reveal")}
-              </Button>
-            ) : null}
             <Button
               size="sm"
               variant={suspended ? "primary" : "danger"}
@@ -131,9 +104,6 @@ export function SubscriberDetailPage({ accountId }) {
         items={[
           { value: "overview", label: t("subscribers.tab.overview") },
           { value: "profiles", label: t("subscribers.tab.profiles") },
-          { value: "devices", label: t("subscribers.tab.devices") },
-          { value: "subscription", label: t("subscribers.tab.subscription") },
-          ...(canRefund ? [{ value: "payments", label: t("subscribers.tab.payments") }] : []),
           { value: "activity", label: t("subscribers.tab.activity") },
           { value: "notes", label: t("subscribers.tab.notes") },
           { value: "support", label: t("subscribers.tab.support") },
@@ -145,27 +115,6 @@ export function SubscriberDetailPage({ accountId }) {
         </TabPanel>
         <TabPanel value="profiles">
           <ProfilesPanel profiles={data.profiles} />
-        </TabPanel>
-        <TabPanel value="devices">
-          <DevicesPanel
-            devices={data.devices}
-            busy={query.isFetching}
-            onRevoke={async (id) => {
-              await subscriberAdminService.revokeDevice(id);
-              await query.refetch();
-            }}
-          />
-        </TabPanel>
-        <TabPanel value="subscription">
-          <SubscriptionPanel
-            data={data}
-            canEdit={canEdit}
-            busy={action.isPending}
-            onAction={handleAction}
-          />
-        </TabPanel>
-        <TabPanel value="payments">
-          <PaymentsPanel data={data} canRefund={canRefund} />
         </TabPanel>
         <TabPanel value="activity">
           <ActivityPanel activity={data.activity} />
@@ -187,40 +136,6 @@ export function SubscriberDetailPage({ accountId }) {
           <DataRequestsPanel requests={data.data_requests} />
         </TabPanel>
       </Tabs>
-
-      <Modal
-        open={revealOpen}
-        onOpenChange={setRevealOpen}
-        title={t("subscribers.detail.reveal")}
-        description={t("subscribers.detail.reveal_body")}
-        size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setRevealOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              loading={reveal.isPending}
-              disabled={revealReason.trim().length < 3}
-              onClick={async () => {
-                await reveal.mutateAsync(revealReason.trim());
-                setRevealOpen(false);
-                setRevealReason("");
-              }}
-            >
-              {t("subscribers.detail.reveal")}
-            </Button>
-          </>
-        }
-      >
-        <Textarea
-          rows={3}
-          value={revealReason}
-          maxLength={400}
-          placeholder={t("subscribers.action.reason")}
-          onChange={(event) => setRevealReason(event.target.value)}
-        />
-      </Modal>
 
       <AccountActionDialog
         open={dialog.open}

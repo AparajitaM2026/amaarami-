@@ -29,7 +29,7 @@ export function AvatarPicker({ value, onChange, kidsOnly = false }) {
         <button
           key={avatar.id}
           type="button"
-          onClick={() => onChange(avatar.id)}
+          onClick={() => onChange(avatar.id, avatar.image_url)}
           aria-label={avatar.name}
           aria-pressed={value === avatar.id}
           className={cn(

@@ -38,7 +38,9 @@ export function AdminRoute() {
   } = useActiveProfile();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const module = findNavItem(pathname)?.key ?? "dashboard";
+  const page = findNavItem(pathname);
+  const isHidden = !page && pathname.replace(/\/$/, "") !== "/admin";
+  const module = page?.key ?? "dashboard";
   const isKids = Boolean(activeProfile?.is_kids);
 
   useEffect(() => {
@@ -50,7 +52,11 @@ export function AdminRoute() {
     if (isKids) navigate({ to: "/", replace: true });
   }, [isKids, navigate]);
 
-  if (isLoadingAuth || isLoadingProfile || !isAuthenticated || access.isLoading) {
+  useEffect(() => {
+    if (isHidden) navigate({ to: "/admin", replace: true });
+  }, [isHidden, navigate]);
+
+  if (isHidden || isLoadingAuth || isLoadingProfile || !isAuthenticated || access.isLoading) {
     return <GuardSkeleton />;
   }
 
@@ -83,7 +89,7 @@ export function AdminRoute() {
     );
   }
 
-  if (!access.isStaff) return <NoAccessPage />;
+  if (!access.isStaff || !access.isSuperAdmin) return <NoAccessPage />;
   if (!access.can(module, "view")) {
     return (
       <AdminLayout>

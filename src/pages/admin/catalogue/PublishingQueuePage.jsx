@@ -6,7 +6,6 @@ import { DataTable } from "@/components/ui/DataTable";
 import { Textarea } from "@/components/ui/DsFields";
 import { Modal } from "@/components/ui/DsModal";
 import { QueryState } from "@/components/ui/QueryState";
-import { AvailabilityLabel } from "@/components/catalogue/AvailabilityLabel";
 import { usePublishingQueue } from "@/hooks/useCatalogueTitles";
 import { useAccess } from "@/hooks/useAccess";
 import { useServiceMutation } from "@/hooks/useServiceMutation";
@@ -54,11 +53,6 @@ export function PublishingQueuePage() {
           {t(row.type === TITLE_TYPE[1] ? "catalogue.type.series" : "catalogue.type.movie")}
         </span>
       ),
-    },
-    {
-      key: "availability",
-      header: t("catalogue.title.availability"),
-      render: (row) => <AvailabilityLabel mode={row.territory_mode} territories={row.territories} />,
     },
     {
       key: "submitted_by",

@@ -32,6 +32,11 @@ export const profileService = {
     return adapter.functions.invoke("profile_removePin", { id, current_pin });
   },
 
+  /** → { file_key, file_url } */
+  uploadAvatar(file) {
+    return adapter.files.upload(file);
+  },
+
   /** → { verified, failed_attempts, locked_until } */
   verifyPin({ id, pin }) {
     return adapter.functions.invoke("profile_verifyPin", { id, pin });

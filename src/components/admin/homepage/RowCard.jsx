@@ -49,12 +49,9 @@ export function RowCard({
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-[14px] font-semibold text-ink">{row.name}</p>
           <Badge>{t(`homepage.type_${row.row_type}`)}</Badge>
-          {row.is_kids_row ? <Badge variant="info">{t("homepage.kids_row")}</Badge> : null}
         </div>
         <p className="mt-1 text-[12px] text-ink-subtle">
           {row.source_name ? `${row.source_name} · ` : ""}
-          {row.target_markets?.length ? row.target_markets.join(", ") : t("homepage.all_markets")}
-          {" · "}
           {windowLabel(row)}
           {row.item_count ? ` · ${t("homepage.items_count", { count: row.item_count })}` : ""}
         </p>

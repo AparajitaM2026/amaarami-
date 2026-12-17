@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 import { useActiveProfile } from "@/components/profile/ActiveProfileContext";
 import { SessionErrorScreen } from "@/components/profile/SessionErrorScreen";
+import { FREE_ACCESS } from "@/config/access";
 import { useMySubscription } from "@/hooks/useBilling";
 import { resetDeviceSession } from "@/lib/deviceSession";
 
@@ -20,8 +21,21 @@ const PUBLIC_PATHS = [
   "/forgot-password",
   "/reset-password",
   "/help",
+  "/about",
+  "/contact",
   "/plans",
 ];
+
+function needsAuth(pathname) {
+  return (
+    pathname === "/my-list" ||
+    pathname === "/profiles" ||
+    pathname.startsWith("/profiles/") ||
+    pathname.startsWith("/account") ||
+    (!FREE_ACCESS && pathname.startsWith("/watch/")) ||
+    pathname.startsWith("/checkout/")
+  );
+}
 
 function isPublic(pathname) {
   return (
@@ -46,10 +60,7 @@ function blockedForKids(pathname) {
 /** Pages that need an entitled subscription. Account, Profiles, Help, Legal and
  *  /plans stay open so a visitor can choose a plan. */
 function needsSubscription(pathname) {
-  return (
-    pathname.startsWith("/watch/") ||
-    pathname === "/my-list"
-  );
+  return !FREE_ACCESS && (pathname.startsWith("/watch/") || pathname === "/my-list");
 }
 
 /**
@@ -68,7 +79,7 @@ export function SubscriberGuard({ children }) {
   useEffect(() => {
     if (isLoadingAuth) return;
     if (!isAuthenticated) {
-      if (!isPublic(pathname)) navigate({ to: "/signup", search: { returnTo: pathname }, reloadDocument: true });
+      if (needsAuth(pathname)) navigate({ to: "/signup", search: { returnTo: pathname }, reloadDocument: true });
       return;
     }
     if (isLoading) return;
@@ -76,7 +87,7 @@ export function SubscriberGuard({ children }) {
       navigate({ to: "/" });
       return;
     }
-    if (!activeProfile && needsChosenProfile(pathname)) navigate({ to: "/profiles" });
+    if (!activeProfile && needsChosenProfile(pathname)) navigate({ to: "/profiles", search: { next: pathname } });
 
     // No entitled subscription: watching is closed until a plan is chosen.
     if (entitlement && !entitlement.is_entitled && needsSubscription(pathname)) {

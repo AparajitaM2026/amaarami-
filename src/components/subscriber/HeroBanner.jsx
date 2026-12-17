@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Play, Plus, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Play, Plus, Volume2, VolumeX } from "lucide-react";
 import { MaturityBadge } from "@/components/subscriber/MaturityBadge";
 import { Image } from "@/components/ui/image";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
@@ -12,6 +12,16 @@ const AUTO_ADVANCE_MS = 12000;
 /** A slide needs something to say or something to show, otherwise it is dropped. */
 function isRealSlide(item) {
   return Boolean(item && (item.headline || item.title || item.imageUrl));
+}
+
+/**
+ * Pushes black bars that are part of the trailer's own picture outside the frame.
+ * `bars` is the height of one bar as a share of the picture.
+ */
+function withoutBars(bars) {
+  if (!bars) return undefined;
+  const scale = 1 / (1 - 2 * bars);
+  return { top: `${-bars * scale * 100}%`, height: `${scale * 100}%` };
 }
 
 /**
@@ -62,7 +72,7 @@ export function HeroBanner({ slides = [], onPlay, inMyList, onToggleList, classN
   return (
     <section
       aria-label={heading}
-      className={cn("hero-frame relative isolate w-full overflow-hidden bg-background", className)}
+      className={cn("hero-frame group/hero relative isolate w-full overflow-hidden bg-background", className)}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -74,7 +84,7 @@ export function HeroBanner({ slides = [], onPlay, inMyList, onToggleList, classN
           key={item.id ?? itemIndex}
           aria-hidden={itemIndex !== position}
           className={cn(
-            "absolute inset-0 transition-opacity duration-700 ease-out",
+            "absolute inset-x-0 bottom-0 top-14 sm:top-16 transition-opacity duration-700 ease-out",
             itemIndex === position ? "opacity-100" : "opacity-0 pointer-events-none",
           )}
         >
@@ -95,7 +105,7 @@ export function HeroBanner({ slides = [], onPlay, inMyList, onToggleList, classN
 
       {/* 2. Video Trailer Live Background */}
       {slide.videoUrl && videoActive ? (
-        <div className="absolute inset-0 z-[1] overflow-hidden transition-opacity duration-1000 ease-in opacity-100">
+        <div className="absolute inset-x-0 bottom-0 top-14 sm:top-16 z-[1] overflow-hidden transition-opacity duration-1000 ease-in opacity-100">
           <video
             ref={videoRef}
             key={slide.videoUrl}
@@ -104,7 +114,11 @@ export function HeroBanner({ slides = [], onPlay, inMyList, onToggleList, classN
             loop
             playsInline
             muted={muted}
-            className="h-full w-full object-cover object-[center_top]"
+            style={withoutBars(slide.videoBars)}
+            className={cn(
+              "absolute inset-x-0 top-0 h-full w-full object-cover",
+              slide.videoBars ? "object-center" : "object-[center_top]",
+            )}
           />
         </div>
       ) : null}
@@ -192,7 +206,28 @@ export function HeroBanner({ slides = [], onPlay, inMyList, onToggleList, classN
         </div>
       </div>
 
-      {/* 5. Controls: Audio Toggle and Slide Indicators */}
+      {/* 5. Controls: Prev/Next Arrows, Audio Toggle and Slide Indicators */}
+      {count > 1 ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setIndex((current) => (current - 1 + count) % count)}
+            aria-label={t("common.previous")}
+            className="glass absolute start-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 text-ink opacity-0 shadow-[0_8px_24px_rgba(0,0,0,0.55)] transition-all duration-200 hover:scale-110 hover:border-brand/70 hover:text-brand group-hover/hero:opacity-100 focus-visible:opacity-100 md:inline-flex"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIndex((current) => (current + 1) % count)}
+            aria-label={t("common.next")}
+            className="glass absolute end-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 text-ink opacity-0 shadow-[0_8px_24px_rgba(0,0,0,0.55)] transition-all duration-200 hover:scale-110 hover:border-brand/70 hover:text-brand group-hover/hero:opacity-100 focus-visible:opacity-100 md:inline-flex"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </>
+      ) : null}
+
       <div className="absolute bottom-4 end-[var(--page-x)] z-20 flex items-center gap-3 sm:bottom-12 md:bottom-16">
         {slide.videoUrl && videoActive ? (
           <button

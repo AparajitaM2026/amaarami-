@@ -7,24 +7,9 @@ export const deviceService = {
     return adapter.functions.invoke("devices_registerCurrent", payload);
   },
 
-  /** → ListResult<Device> */
-  listMine() {
-    return adapter.functions.invoke("devices_listMine", {});
-  },
-
-  /** → Device */
-  revoke(id) {
-    return adapter.functions.invoke("device_revoke", { id });
-  },
-
   /** → { revoked: number } */
-  signOutAll(device_key) {
-    return adapter.functions.invoke("devices_signOutAll", { device_key });
-  },
-
-  /** Admin → Device */
-  revokeForAdmin(id) {
-    return adapter.functions.invoke("admin_device_revoke", { id });
+  signOutAll() {
+    return adapter.functions.invoke("devices_signOutAll", {});
   },
 };
 

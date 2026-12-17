@@ -1,32 +1,17 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Select } from "@/components/ui/DsFields";
-import { CountryPicker } from "@/components/catalogue/CountryPicker";
 import { Skeleton } from "@/components/ui/DsSkeleton";
 import { EmptyState } from "@/components/ui/States";
 import { homepageAdminService } from "@/services/homepageAdminService";
 import { t } from "@/i18n";
 
-const TIERS = [1, 2, 3].map((tier) => ({ value: String(tier), label: String(tier) }));
-
 /**
- * What a subscriber would actually see, built by the same server logic as the
+ * What a signed-out visitor sees, built by the same server logic as the
  * real home page.
  */
 export function HomePreviewPanel() {
-  const [country, setCountry] = useState("IN");
-  const [profileType, setProfileType] = useState("adult");
-  const [tier, setTier] = useState("3");
-
   const query = useQuery({
-    queryKey: ["homepage", "preview", country, profileType, tier],
-    queryFn: () =>
-      homepageAdminService.preview({
-        country,
-        profile_type: profileType,
-        plan_tier: Number(tier),
-      }),
-    enabled: Boolean(country),
+    queryKey: ["homepage", "preview"],
+    queryFn: () => homepageAdminService.preview(),
   });
 
   const data = query.data;
@@ -38,38 +23,6 @@ export function HomePreviewPanel() {
           {t("homepage.preview_title")}
         </h2>
         <p className="mt-1 text-[12px] text-ink-subtle">{t("homepage.preview_hint")}</p>
-      </div>
-
-      <div className="space-y-1.5">
-        <span className="text-[12px] text-ink-subtle">{t("homepage.country")}</span>
-        <Select
-          value={country}
-          onValueChange={setCountry}
-          options={[
-            { value: "IN", label: "IN" },
-            { value: "AE", label: "AE" },
-            { value: "NG", label: "NG" },
-            { value: "GB", label: "GB" },
-            { value: "US", label: "US" },
-          ]}
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <span className="text-[12px] text-ink-subtle">{t("homepage.profile_type")}</span>
-        <Select
-          value={profileType}
-          onValueChange={setProfileType}
-          options={[
-            { value: "adult", label: t("homepage.adults") },
-            { value: "kids", label: t("homepage.kids_profile") },
-          ]}
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <span className="text-[12px] text-ink-subtle">{t("homepage.plan_tier")}</span>
-        <Select value={tier} onValueChange={setTier} options={TIERS} />
       </div>
 
       {query.isPending ? <Skeleton className="h-40 w-full" /> : null}

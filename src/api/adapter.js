@@ -19,6 +19,7 @@ import { base44 } from "@/api/base44Client";
 import { getAppParams } from "@/lib/app-params";
 import { AppError } from "@/domain/errors";
 import { ERROR_CODES } from "@/domain/enums";
+import { getLanguage } from "@/i18n";
 
 function statusToCode(status) {
   if (!status) return "network";
@@ -88,6 +89,12 @@ function unwrapFunctionBody(body) {
   return body;
 }
 
+/** Uploads are for signed-in people only, so they carry the session. */
+function uploadHeaders() {
+  const token = getAccessToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export const adapter = {
   entities: {
     list: (entityName, { sort, limit, skip } = {}) =>
@@ -106,7 +113,7 @@ export const adapter = {
     // plain JSON only.
     invoke: (functionName, payload = {}) =>
       run(async () => {
-        const response = await base44.functions.invoke(functionName, payload);
+        const response = await base44.functions.invoke(functionName, { lang: getLanguage(), ...payload });
         return unwrapFunctionBody(response?.data ?? response);
       }),
 
@@ -159,6 +166,7 @@ export const adapter = {
         formData.append("file", file);
         const res = await fetch("/api/v1/files/upload", {
           method: "POST",
+          headers: uploadHeaders(),
           body: formData,
         });
         const result = await res.json();
@@ -175,6 +183,7 @@ export const adapter = {
         formData.append("file", file);
         const res = await fetch("/api/v1/files/upload", {
           method: "POST",
+          headers: uploadHeaders(),
           body: formData,
         });
         const result = await res.json();

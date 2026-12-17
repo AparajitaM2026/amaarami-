@@ -78,3 +78,27 @@ export async function createPresignedUploadUrl({ key, contentType, expiresIn = 3
     file_key: key,
   };
 }
+
+/**
+ * A short-lived signed link for a video stored in R2, so the player gets a
+ * link that stops working after `expiresIn` seconds instead of a permanent
+ * public one. Links not in this bucket (or when R2 keys are missing) come
+ * back unchanged.
+ */
+export async function signStoredVideoUrl(url, { expiresIn = 6 * 3600 } = {}) {
+  const client = getS3Client();
+  const publicBaseUrl = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "");
+  if (!client || !url || !publicBaseUrl || !String(url).startsWith(`${publicBaseUrl}/`)) return url;
+
+  const key = decodeURIComponent(String(url).slice(publicBaseUrl.length + 1).split("?")[0]);
+  const command = new GetObjectCommand({
+    Bucket: process.env.R2_BUCKET_NAME || "binodanplus",
+    Key: key,
+  });
+  try {
+    return await getSignedUrl(client, command, { expiresIn });
+  } catch (err) {
+    console.warn("[R2] Could not sign video link:", err.message);
+    return url;
+  }
+}

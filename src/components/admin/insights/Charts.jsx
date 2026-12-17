@@ -12,6 +12,10 @@ import {
 } from "recharts";
 import { t } from "@/i18n";
 
+/** "2026-12-17" → "17 Dec" */
+const shortDay = (day) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
 const AXIS = { stroke: "var(--color-text-subtle)", fontSize: 12 };
 const TOOLTIP = {
   contentStyle: {
@@ -56,8 +60,8 @@ export function TrendChart({ data = [] }) {
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -12 }}>
         <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
-        <XAxis dataKey="day" tick={AXIS} tickLine={false} axisLine={false} />
-        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={48} />
+        <XAxis dataKey="day" tickFormatter={shortDay} tick={AXIS} tickLine={false} axisLine={false} />
+        <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} width={48} />
         <Tooltip {...TOOLTIP} />
         <Line type="monotone" dataKey="value" stroke="var(--color-accent)" strokeWidth={2} dot={false} />
       </LineChart>
@@ -72,8 +76,8 @@ export function GrowthBars({ data = [] }) {
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -12 }}>
         <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
-        <XAxis dataKey="day" tick={AXIS} tickLine={false} axisLine={false} />
-        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={48} />
+        <XAxis dataKey="day" tickFormatter={shortDay} tick={AXIS} tickLine={false} axisLine={false} />
+        <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} width={48} />
         <Tooltip {...TOOLTIP} />
         <Bar dataKey="added" name={t("dashboard.series.new")} fill="var(--color-success)" radius={[3, 3, 0, 0]} />
         <Bar dataKey="churned" name={t("dashboard.series.churned")} fill="var(--color-danger)" radius={[3, 3, 0, 0]} />

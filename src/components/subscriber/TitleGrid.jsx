@@ -30,6 +30,8 @@ export function TitleGrid({ items = [], landscape = false, className }) {
           year={item.year}
           maturity={item.maturity_code}
           imageUrl={landscape ? item.backdrop_url || item.poster_url : item.poster_url}
+          backdropUrl={item.backdrop_url}
+          trailerUrl={item.trailer_url}
           landscape={landscape}
           badge={
             item.badges?.rank

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useActiveProfile } from "@/components/profile/ActiveProfileContext";
+import { useAuth } from "@/lib/AuthContext";
 import { useCatalogTitle } from "@/hooks/useCatalogTitle";
 import { useCountry } from "@/hooks/useCountry";
 import { useHlsPlayer } from "@/components/player/useHlsPlayer";
@@ -15,7 +16,7 @@ import {
   StreamsBlockedOverlay,
   SuspendedAccountOverlay,
 } from "@/components/player/PlayerOverlays";
-import { Badge, DevBadge } from "@/components/ui/DsBadge";
+import { Badge } from "@/components/ui/DsBadge";
 import { Spinner } from "@/components/ui/DsSkeleton";
 import { playbackService } from "@/services/playbackService";
 import { getDeviceKey } from "@/lib/deviceKey";
@@ -58,7 +59,10 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
   const { country } = useCountry();
   const titleQuery = useCatalogTitle("", videoRef);
   const title = titleQuery.data;
+  const { isAuthenticated, isLoadingAuth } = useAuth();
   const profileId = activeProfile?.id ?? "";
+  // Members watch as a profile, so their place is kept; visitors watch without one.
+  const canStart = Boolean(profileId) || (!isLoadingAuth && !isAuthenticated);
 
   const containerRef = useRef(null);
   const videoRefEl = useRef(null);
@@ -121,10 +125,32 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
 
   const player = useHlsPlayer({ url: session?.playback_url ?? "", videoRef: videoRefEl, onFatal });
 
+  // Start as soon as a stream is attached. Some browsers fetch no media data
+  // (so "loadedmetadata" never fires) until play() is called, which left the
+  // player black at 0:00. A saved position past 30s asks first instead.
+  const playbackUrl = session?.playback_url ?? "";
+  useEffect(() => {
+    const video = videoRefEl.current;
+    if (!video || !playbackUrl || resumedRef.current) return;
+    if (resumeAt > 30) {
+      setResumeAsked(true);
+      return;
+    }
+    resumedRef.current = true;
+    video.play().catch(() => {
+      // Autoplay with sound was refused: start muted instead.
+      video.muted = true;
+      setMuted(true);
+      video.play().catch(() => {});
+    });
+    // Only a new stream should trigger this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playbackUrl]);
+
   /* ------------------------------ the session ---------------------------- */
   const start = useCallback(
     async (episode) => {
-      if (!profileId) return;
+      if (!canStart) return;
       setBusy(true);
       setError(null);
       // This tab's own previous session is released first: only one stream of
@@ -183,16 +209,16 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
         setBusy(false);
       }
     },
-    [country, profileId, videoRef],
+    [canStart, country, profileId, videoRef],
   );
 
   useEffect(() => {
-    if (!profileId || !title?.title_id) return;
+    if (!canStart || !title?.title_id) return;
     const key = `${title.title_id}:${episodeId}`;
     if (startedFor.current === key) return;
     startedFor.current = key;
     start(episodeId);
-  }, [episodeId, profileId, start, title?.title_id]);
+  }, [canStart, episodeId, start, title?.title_id]);
 
   // Leaving the player ends the session and releases the stream slot.
   useEffect(() => {
@@ -394,7 +420,11 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
     setResumeAsked(true);
     if (video) {
       video.currentTime = Math.max(0, position);
+      video.play().catch(() => {
+      video.muted = true;
+      setMuted(true);
       video.play().catch(() => {});
+    });
     }
   };
 
@@ -410,7 +440,11 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
       return;
     }
     resumedRef.current = true;
-    video.play().catch(() => {});
+    video.play().catch(() => {
+      video.muted = true;
+      setMuted(true);
+      video.play().catch(() => {});
+    });
   };
 
   /* -------------------------------- controls ----------------------------- */
@@ -418,7 +452,11 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
     const video = videoRefEl.current;
     if (!video) return;
     autoplayCount.current = 0;
-    if (video.paused) video.play().catch(() => {});
+    if (video.paused) video.play().catch(() => {
+      video.muted = true;
+      setMuted(true);
+      video.play().catch(() => {});
+    });
     else video.pause();
     setControlsVisible(true);
   };
@@ -522,10 +560,16 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
     setControlsVisible(true);
   };
 
+  // One listener for the whole page, always calling the latest handler.
+  const keyHandler = useRef(onKeyDown);
+  keyHandler.current = onKeyDown;
   useEffect(() => {
     const handleGlobalKey = (e) => {
-      if (['input', 'textarea'].includes(e.target?.tagName?.toLowerCase())) return;
-      onKeyDown(e);
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (["input", "textarea", "select"].includes(e.target?.tagName?.toLowerCase())) return;
+      // A focused button already answers Space itself.
+      if (e.key === " " && e.target?.closest?.("button")) return;
+      keyHandler.current(e);
     };
     window.addEventListener('keydown', handleGlobalKey);
     return () => window.removeEventListener('keydown', handleGlobalKey);
@@ -565,7 +609,6 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
     <div
       ref={containerRef}
       tabIndex={-1}
-      onKeyDown={onKeyDown}
       onMouseMove={nudgeControls}
       onTouchStart={() => setControlsVisible((value) => !value)}
       className={cn(
@@ -579,7 +622,7 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
           ref={videoRefEl}
           className="h-full w-full bg-black object-contain"
           playsInline
-          preload="metadata"
+          preload="auto"
           onLoadedMetadata={onLoadedMetadata}
           onTimeUpdate={onTime}
           onProgress={onTime}
@@ -638,8 +681,7 @@ export function WatchPage({ videoRef, initialEpisodeId = "" }) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Badge variant="neutral" className="bg-black/60">{t("player.simulated_stream")}</Badge>
-          <DevBadge />
+          {session?.is_simulated ? (<Badge variant="neutral" className="bg-black/60">{t("player.simulated_stream")}</Badge>) : null}
         </div>
       </div>
 

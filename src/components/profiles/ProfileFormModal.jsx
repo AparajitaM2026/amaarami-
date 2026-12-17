@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Camera, Trash2 } from "lucide-react";
+import { AvatarArt } from "@/components/profiles/AvatarArt";
 import { Button } from "@/components/ui/DsButton";
 import { Input, Select, Switch } from "@/components/ui/DsFields";
 import { Modal } from "@/components/ui/DsModal";
@@ -17,6 +18,7 @@ const KIDS_MAX_AGE = 7;
 const EMPTY = {
   name: "",
   avatar_id: "",
+  avatar_url: "",
   is_kids: false,
   maturity_rating_id: "",
   autoplay_next: true,
@@ -29,6 +31,7 @@ export function ProfileFormModal({ open, onOpenChange, profile }) {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const ratings = useMaturityRatings();
   const allowedRatings = (ratings.data?.items ?? []).filter(
@@ -53,6 +56,7 @@ export function ProfileFormModal({ open, onOpenChange, profile }) {
         ? {
             name: profile.name ?? "",
             avatar_id: profile.avatar?.id ?? profile.avatar_id ?? "",
+            avatar_url: profile.avatar?.image_url ?? profile.avatar_url ?? "",
             is_kids: Boolean(profile.is_kids),
             maturity_rating_id: profile.maturity_rating?.id ?? profile.maturity_rating_id ?? "",
             autoplay_next: profile.autoplay_next !== false,
@@ -76,11 +80,12 @@ export function ProfileFormModal({ open, onOpenChange, profile }) {
 
   async function handleSave() {
     if (!form.name.trim()) return setError(t("profiles.name_required"));
-    if (!form.avatar_id) return setError(t("profiles.avatar_required"));
+    if (!form.avatar_id && !form.avatar_url) return setError(t("profiles.avatar_required"));
     setError("");
     const payload = {
       name: form.name.trim(),
       avatar_id: form.avatar_id,
+      avatar_url: form.avatar_url || undefined,
       is_kids: form.is_kids,
       maturity_rating_id: form.maturity_rating_id,
       autoplay_next: form.autoplay_next,
@@ -138,9 +143,19 @@ export function ProfileFormModal({ open, onOpenChange, profile }) {
 
           <div className="space-y-2">
             <span className={LABEL}>{t("profiles.avatar_label")}</span>
+            <div className="flex items-center gap-4 pb-2">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-card border border-line bg-surface">
+                <AvatarArt url={form.avatar_url} name={form.name || "P"} className="text-xl" />
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-surface-elevated px-4 py-2 text-xs font-medium text-ink transition hover:border-brand/60 hover:text-brand">
+                <Camera className="h-4 w-4" />
+                <span>{uploadingPhoto ? "Uploading..." : "Upload Photo"}</span>
+                <input type="file" accept="image/*" className="hidden" disabled={uploadingPhoto} onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; setUploadingPhoto(true); setError(""); try { const res = await profileService.uploadAvatar(file); if (res?.file_url) update({ avatar_url: res.file_url }); } catch (err) { setError(err?.message || "Photo upload failed"); } finally { setUploadingPhoto(false); } }} />
+              </label>
+            </div>
             <AvatarPicker
               value={form.avatar_id}
-              onChange={(avatarId) => update({ avatar_id: avatarId })}
+              onChange={(avatarId, imageUrl) => update({ avatar_id: avatarId, avatar_url: imageUrl || form.avatar_url })}
               kidsOnly={form.is_kids}
             />
           </div>

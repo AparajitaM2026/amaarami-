@@ -50,11 +50,6 @@ export function ShortsSectionPage() {
           <div className="page-eyebrow inline-flex items-center gap-1.5">
             <Flame className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
             <span>AmaarAmi Originals</span>
-            {totalCount > 0 ? (
-              <span className="ms-1 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium normal-case tracking-normal text-white/80">
-                {totalCount}
-              </span>
-            ) : null}
           </div>
           <h1 className="page-title mt-2">Shorts &amp; Reels</h1>
           <p className="mt-1.5 max-w-xl text-sm text-ink-muted sm:text-[15px]">
@@ -172,9 +167,6 @@ export function ShortsSectionPage() {
                 >
                   {isFetchingNextPage ? "Loading more..." : "Load More Shorts"}
                 </button>
-                <span className="text-[11px] text-white/40">
-                  Showing {allItems.length} of {totalCount}
-                </span>
               </div>
             ) : null}
           </>

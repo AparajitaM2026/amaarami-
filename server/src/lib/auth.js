@@ -1,6 +1,48 @@
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
+import { prisma } from "./prisma.js";
+import { adminStore } from "./adminStore.js";
 
-const JWT_SECRET = process.env.JWT_SECRET || "binodanplus_super_secure_jwt_secret_svod_2026_x99a";
+// The old built-in key was published with the code, so it can never be trusted
+// again: anyone holding it could sign an admin token. Without a private
+// JWT_SECRET the server uses a temporary key instead.
+const configuredSecret = process.env.JWT_SECRET || "";
+const isPublishedSecret = configuredSecret.startsWith("binodanplus_super_secure");
+const hasPrivateSecret = configuredSecret.length >= 32 && !isPublishedSecret;
+const JWT_SECRET = hasPrivateSecret ? configuredSecret : crypto.randomBytes(48).toString("hex");
+if (!hasPrivateSecret) {
+  console.warn("[Auth] Set a new private JWT_SECRET (32+ characters) in server/.env. Until then everyone is signed out on each restart.");
+}
+
+export const SUPER_ADMIN_EMAILS = new Set([
+  "aparajita@ottsol.com",
+  "himanshi@ottsol.com",
+  // More owners, comma separated, without touching the code.
+  ...String(process.env.SUPER_ADMIN_EMAILS || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+]);
+
+export function isSuperAdminEmail(email) {
+  return SUPER_ADMIN_EMAILS.has(String(email || "").trim().toLowerCase());
+}
+
+export async function isAuthorizedSuperAdmin(user) {
+  if (!user || !user.email) return false;
+  if (isSuperAdminEmail(user.email)) return true;
+  if (!user.id) return false;
+  const dbUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { role: true, user_type: true, status: true },
+  });
+  return Boolean(
+    dbUser &&
+      dbUser.status === "active" &&
+      dbUser.role === "admin" &&
+      dbUser.user_type === "staff",
+  );
+}
 
 export function generateToken(user) {
   return jwt.sign(
@@ -24,6 +66,16 @@ export function verifyToken(token) {
   }
 }
 
+/** Ends every session a user has now; signing in again starts a new one. */
+export function revokeSessions(userId) {
+  adminStore.set("revoked_sessions", {
+    ...(adminStore.data.revoked_sessions || {}),
+    [userId]: Math.floor(Date.now() / 1000),
+  });
+}
+
+const isRevoked = (decoded) => decoded.iat <= (adminStore.data.revoked_sessions?.[decoded.id] || 0);
+
 export async function authMiddleware(request, reply) {
   const authHeader = request.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -32,7 +84,7 @@ export async function authMiddleware(request, reply) {
 
   const token = authHeader.split(" ")[1];
   const decoded = verifyToken(token);
-  if (decoded) {
+  if (decoded && !isRevoked(decoded)) {
     request.user = decoded;
   }
 }
@@ -47,10 +99,11 @@ export async function requireAuth(request, reply) {
 }
 
 export async function requireAdmin(request, reply) {
-  if (!request.user || request.user.role !== "admin") {
+  const allowed = await isAuthorizedSuperAdmin(request.user);
+  if (!allowed) {
     return reply.status(403).send({
       ok: false,
-      error: { code: "forbidden", message: "Admin access required." },
+      error: { code: "forbidden", message: "Super admin access required." },
     });
   }
 }

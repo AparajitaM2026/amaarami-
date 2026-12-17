@@ -10,18 +10,17 @@ const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /** Fill a canned reply's placeholders from the ticket on screen. */
-export function fillCanned(body, { ticket, planName }) {
+export function fillCanned(body, { ticket }) {
   const data = {
     customer_name: ticket?.contact_name ?? "",
     ticket_number: ticket?.ticket_number ?? "",
-    plan_name: planName ?? "",
     help_url: `${typeof window === "undefined" ? "" : window.location.origin}/help`,
   };
   return String(body ?? "").replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) => data[key] ?? "");
 }
 
 /** Staff reply box: public reply or internal note, canned replies, screenshots. */
-export function StaffReplyComposer({ ticket, planName, canned = [], busy, onSubmit }) {
+export function StaffReplyComposer({ ticket, canned = [], busy, onSubmit }) {
   const [body, setBody] = useState("");
   const [internal, setInternal] = useState(false);
   const [status, setStatus] = useState("pending_customer");
@@ -107,7 +106,7 @@ export function StaffReplyComposer({ ticket, planName, canned = [], busy, onSubm
             placeholder={t("adminSupport.detail.canned")}
             onValueChange={(next) => {
               const picked = canned.find((row) => row.id === next);
-              if (picked) setBody(fillCanned(picked.body, { ticket, planName }));
+              if (picked) setBody(fillCanned(picked.body, { ticket }));
             }}
             options={canned.map((row) => ({ value: row.id, label: row.title }))}
           />

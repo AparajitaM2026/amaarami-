@@ -2,64 +2,52 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/DsButton";
 import { Modal } from "@/components/ui/DsModal";
-import { Input, Select } from "@/components/ui/DsFields";
+import { Input } from "@/components/ui/DsFields";
 import { useToast } from "@/components/ui/use-toast";
-import { useAdminPlans, ADMIN_SUBS_KEY } from "@/hooks/useMonetisationAdmin";
+import { ADMIN_SUBS_KEY } from "@/hooks/useMonetisationAdmin";
+import { MY_ACCOUNT_KEY } from "@/hooks/useMyAccount";
 import { monetisationService } from "@/services/monetisationService";
 import { t } from "@/i18n";
 
-/** Give an account a plan with no charge — also how staff give themselves access. */
+const EMPTY = { email: "", days: "30" };
+
+/** Gives one account ad-free viewing for a number of days, without a payment. */
 export function GrantComplimentaryModal({ open, onOpenChange }) {
-  const plans = useAdminPlans();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [form, setForm] = useState({ email: "", plan_id: "", days: "30" });
-  const [error, setError] = useState("");
+  const [form, setForm] = useState(EMPTY);
 
   const grant = useMutation({
-    mutationFn: () =>
-      monetisationService.grantComplimentary({
-        email: form.email.trim(),
-        plan_id: form.plan_id,
-        days: Number(form.days),
-      }),
+    mutationFn: () => monetisationService.grantComplimentary({ email: form.email.trim(), days: Number(form.days) }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ADMIN_SUBS_KEY });
-      await queryClient.invalidateQueries({ queryKey: ["me", "subscription"] });
-      toast({ title: t("monetisation.grant_done") });
-      setForm({ email: "", plan_id: "", days: "30" });
+      await queryClient.invalidateQueries({ queryKey: MY_ACCOUNT_KEY });
+      toast({ title: t("adfree.given") });
+      setForm(EMPTY);
       onOpenChange(false);
     },
-    onError: (failure) => setError(failure?.message ?? t("errors.unknown")),
   });
 
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={t("monetisation.grant_title")}
+      title={t("adfree.give")}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button
-            size="sm"
-            loading={grant.isPending}
-            disabled={!form.email || !form.plan_id}
-            onClick={() => {
-              setError("");
-              grant.mutate();
-            }}
-          >
-            {t("monetisation.grant")}
+          <Button size="sm" loading={grant.isPending} disabled={!form.email.trim()} onClick={() => grant.mutate()}>
+            {t("adfree.give")}
           </Button>
         </>
       }
     >
       <div className="mt-4 space-y-3">
+        <p className="text-sm text-ink-muted">{t("adfree.give_help")}</p>
         <label className="block text-sm text-ink-muted">
-          {t("monetisation.grant_email")}
+          {t("adfree.email")}
           <Input
             type="email"
             value={form.email}
@@ -68,16 +56,7 @@ export function GrantComplimentaryModal({ open, onOpenChange }) {
           />
         </label>
         <label className="block text-sm text-ink-muted">
-          {t("monetisation.grant_plan")}
-          <Select
-            className="mt-1"
-            value={form.plan_id}
-            onValueChange={(value) => setForm((current) => ({ ...current, plan_id: value }))}
-            options={(plans.data?.plans ?? []).map((plan) => ({ value: plan.id, label: plan.name }))}
-          />
-        </label>
-        <label className="block text-sm text-ink-muted">
-          {t("monetisation.grant_days")}
+          {t("adfree.days")}
           <Input
             type="number"
             min={1}
@@ -86,9 +65,9 @@ export function GrantComplimentaryModal({ open, onOpenChange }) {
             className="mt-1 w-28"
           />
         </label>
-        {error ? (
+        {grant.isError ? (
           <p role="alert" className="text-sm text-danger">
-            {error}
+            {grant.error?.message ?? t("errors.unknown")}
           </p>
         ) : null}
       </div>

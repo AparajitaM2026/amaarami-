@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/DsSkeleton";
 import { t } from "@/i18n";
 
 /** /profiles — "Who's watching?" for the signed-in account. */
-export function ProfilesPage() {
+export function ProfilesPage({ next = "/" }) {
   const navigate = useNavigate();
   const { profiles, maxProfiles, activeProfileId, setActiveProfile, isLoading, activeProfile } =
     useActiveProfile();
@@ -22,7 +22,7 @@ export function ProfilesPage() {
 
   function enter(profile) {
     setActiveProfile(profile);
-    navigate({ to: "/" });
+    navigate({ href: next });
   }
 
   function choose(profile) {

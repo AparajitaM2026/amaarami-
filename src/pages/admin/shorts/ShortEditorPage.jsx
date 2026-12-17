@@ -7,7 +7,6 @@ import { Textarea } from "@/components/ui/DsFields";
 import { Skeleton } from "@/components/ui/DsSkeleton";
 import { ErrorState } from "@/components/ui/States";
 import { useToast } from "@/components/ui/use-toast";
-import { ShortAnalyticsPanel } from "@/components/admin/shorts/ShortAnalyticsPanel";
 import { ShortEditorForm } from "@/components/admin/shorts/ShortEditorForm";
 import { ShortPreview } from "@/components/admin/shorts/ShortPreview";
 import { statusVariant } from "@/components/admin/shorts/shortMeta";
@@ -19,11 +18,7 @@ import { t } from "@/i18n";
 const TABS = [
   { id: "details", labelKey: "admin.shorts.tab_details" },
   { id: "review", labelKey: "admin.shorts.tab_review" },
-  { id: "analytics", labelKey: "admin.shorts.tab_analytics" },
 ];
-
-const toLocalInput = (iso) => (iso ? new Date(iso).toISOString().slice(0, 16) : "");
-const fromLocalInput = (value) => (value ? new Date(value).toISOString() : "");
 
 export function ShortEditorPage({ shortId = "" }) {
   const navigate = useNavigate();
@@ -39,12 +34,7 @@ export function ShortEditorPage({ shortId = "" }) {
   useEffect(() => {
     const short = detail.data?.short;
     if (!short) return;
-    setForm({
-      ...short,
-      short_type: short.short_type ?? "clip",
-      publish_local: toLocalInput(short.publish_at),
-      cta_target_name: detail.data?.cta_target_name ?? "",
-    });
+    setForm(short);
   }, [detail.data]);
 
   const status = detail.data?.short?.status ?? (isNew ? "draft" : "");
@@ -54,11 +44,7 @@ export function ShortEditorPage({ shortId = "" }) {
   const save = action;
   const saveDraft = async () => {
     try {
-      const saved = await shortsAdminService.save({
-        ...form,
-        short_id: isNew ? undefined : shortId,
-        publish_at: fromLocalInput(form.publish_local),
-      });
+      const saved = await shortsAdminService.save({ ...form, short_id: isNew ? undefined : shortId });
       toast({ title: t("admin.shorts.saved") });
       if (isNew && saved?.short?.id) {
         navigate({ to: "/admin/content/shorts/$shortId", params: { shortId: saved.short.id } });
@@ -75,7 +61,7 @@ export function ShortEditorPage({ shortId = "" }) {
       { action: name, payload },
       {
         onSuccess: () => {
-          toast({ title: t(`admin.shorts.${name === "approve" ? "saved" : `${name}ed_toast`}`) });
+          toast({ title: t(`admin.shorts.done.${name}`) });
           detail.refetch();
         },
         onError: (error) => toast({ title: String(error?.message ?? "Failed."), variant: "destructive" }),
@@ -83,7 +69,6 @@ export function ShortEditorPage({ shortId = "" }) {
     );
 
   const history = useMemo(() => detail.data?.history ?? [], [detail.data]);
-  const subtitles = detail.data?.subtitles ?? [];
 
   if (!isNew && detail.isLoading) return <Skeleton className="h-72 w-full rounded-card" />;
   if (!isNew && detail.isError) return <ErrorState onRetry={() => detail.refetch()} />;
@@ -92,11 +77,7 @@ export function ShortEditorPage({ shortId = "" }) {
     <div className="space-y-5">
       <PageHeader
         title={isNew ? t("admin.shorts.editor_new") : form.title || t("admin.shorts.editor_title")}
-        subtitle={
-          (form.short_type ?? "clip") === "original"
-            ? form.series_name || t("admin.shorts.type_original")
-            : detail.data?.linked_title?.original_title ?? ""
-        }
+        subtitle={form.linked_title_name || ""}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {status ? (
@@ -114,9 +95,6 @@ export function ShortEditorPage({ shortId = "" }) {
             ) : null}
             {canPublish && status === "in_review" ? (
               <>
-                <Button size="sm" loading={save.isPending} onClick={() => run("approve", [shortId])}>
-                  {t("admin.shorts.approve")}
-                </Button>
                 <Button
                   size="sm"
                   variant="secondary"
@@ -127,7 +105,7 @@ export function ShortEditorPage({ shortId = "" }) {
                 </Button>
               </>
             ) : null}
-            {canPublish && ["in_review", "published", "archived"].includes(status) ? (
+            {canPublish && !isNew && ["draft", "in_review", "archived"].includes(status) ? (
               <Button size="sm" loading={save.isPending} onClick={() => run("publish", [shortId])}>
                 {t("admin.shorts.publish")}
               </Button>
@@ -169,33 +147,10 @@ export function ShortEditorPage({ shortId = "" }) {
           <ShortEditorForm
             form={form}
             setForm={setForm}
-            options={options.data}
             disabled={!canManage}
             onError={(message) => toast({ title: message, variant: "destructive" })}
-            onOptionsRefresh={() => options.refetch()}
-            onAddSubtitle={(input) =>
-              shortsAdminService.addSubtitle({ ...input, short_id: shortId }).then(() => detail.refetch())
-            }
           />
-          <div className="space-y-4">
-            <ShortPreview short={form} poster={form.poster_image} />
-            <div className="rounded-card border border-line bg-surface p-3">
-              <p className="text-[12px] font-medium text-ink-muted">
-                {t("admin.shorts.subtitles")}
-              </p>
-              {subtitles.length ? (
-                <ul className="mt-2 space-y-1 text-[12px] text-ink">
-                  {subtitles.map((row) => (
-                    <li key={row.id} className="keep-ltr">
-                      {row.language_code.toUpperCase()}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-1 text-[12px] text-ink-subtle">—</p>
-              )}
-            </div>
-          </div>
+          <ShortPreview short={form} poster={form.poster_image} />
         </div>
       ) : null}
 
@@ -239,8 +194,6 @@ export function ShortEditorPage({ shortId = "" }) {
           </div>
         </div>
       ) : null}
-
-      {tab === "analytics" ? <ShortAnalyticsPanel shortId={shortId} /> : null}
     </div>
   );
 }

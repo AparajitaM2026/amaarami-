@@ -96,7 +96,9 @@ async function main() {
   if (fs.existsSync(PROGRESS_FILE)) {
     try {
       progress = JSON.parse(fs.readFileSync(PROGRESS_FILE, 'utf8'));
-    } catch (e) {}
+    } catch (e) {
+        // Best effort: carry on without it.
+      }
   }
 
   const videoFiles = fs.readdirSync(SHORTS_DIR).filter(f => f.toLowerCase().endsWith('.mp4'));

@@ -1,3 +1,4 @@
+/* global console */
 import fs from 'fs';
 
 // 1. Update SubscriberHeader.jsx

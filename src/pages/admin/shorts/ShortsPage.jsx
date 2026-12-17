@@ -4,35 +4,21 @@ import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/DsButton";
 import { Badge } from "@/components/ui/DsBadge";
-import { Input, Select } from "@/components/ui/DsFields";
-import { Checkbox } from "@/components/ui/DsFields";
+import { Checkbox, Input, Select } from "@/components/ui/DsFields";
 import { Skeleton } from "@/components/ui/DsSkeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Image } from "@/components/ui/image";
 import { useShortAction, useShortsList, useShortsOptions } from "@/hooks/useShortsAdmin";
-import { rightsEndState, statusVariant } from "@/components/admin/shorts/shortMeta";
-import { cn } from "@/lib/utils";
+import { statusVariant } from "@/components/admin/shorts/shortMeta";
+import { formatLocal } from "@/domain/dates";
 import { t } from "@/i18n";
 
-const COLUMNS = [
-  "poster",
-  "title",
-  "short_type",
-  "linked_title",
-  "duration",
-  "status",
-  "rights_end",
-  "featured",
-  "views",
-  "completion",
-  "clicks",
-  "published",
-];
+const COLUMNS = ["title", "linked_title", "duration", "status", "views", "likes", "published"];
 
 export function ShortsPage() {
   const navigate = useNavigate();
   const options = useShortsOptions();
-  const [filters, setFilters] = useState({ status: "", short_type: "", featured: "", q: "" });
+  const [filters, setFilters] = useState({ status: "", q: "" });
   const list = useShortsList(filters);
   const action = useShortAction();
   const [selected, setSelected] = useState([]);
@@ -89,25 +75,6 @@ export function ShortsPage() {
             ]}
           />
         </div>
-        <div className="w-[170px]">
-          <Select
-            ariaLabel={t("admin.shorts.filter_type")}
-            value={filters.short_type}
-            onValueChange={(value) => setFilters((current) => ({ ...current, short_type: value }))}
-            options={[
-              { value: "", label: t("admin.shorts.all") },
-              { value: "clip", label: t("admin.shorts.type_clip") },
-              { value: "original", label: t("admin.shorts.type_original") },
-            ]}
-          />
-        </div>
-        <Checkbox
-          label={t("admin.shorts.featured_only")}
-          checked={filters.featured === true}
-          onCheckedChange={(checked) =>
-            setFilters((current) => ({ ...current, featured: checked ? true : "" }))
-          }
-        />
         {selected.length ? (
           <div className="ms-auto flex items-center gap-2">
             <span className="text-[12px] text-ink-muted">{selected.length}</span>
@@ -136,11 +103,11 @@ export function ShortsPage() {
         <EmptyState title={t("admin.shorts.empty")} />
       ) : (
         <div className="overflow-x-auto rounded-card border border-line">
-          <table className="w-full min-w-[900px] text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-surface text-[12px] uppercase tracking-wide text-ink-subtle">
               <tr>
                 <th className="w-10 px-3 py-2" />
-                {COLUMNS.filter((column) => column !== "poster").map((column) => (
+                {COLUMNS.map((column) => (
                   <th key={column} className="px-3 py-2 text-start font-medium">
                     {t(`admin.shorts.${column}`)}
                   </th>
@@ -159,9 +126,9 @@ export function ShortsPage() {
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-3">
-                      <div className="h-14 w-8 overflow-hidden rounded-sm bg-surface-elevated">
+                      <div className="h-14 w-9 shrink-0 overflow-hidden rounded-sm bg-surface-elevated">
                         <Image
-                          src={row.poster_image}
+                          src={row.poster_image || row.thumbnail_url}
                           alt=""
                           fittingType="fill"
                           className="h-full w-full"
@@ -176,17 +143,8 @@ export function ShortsPage() {
                       </Link>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <Badge variant={row.short_type === "original" ? "info" : "neutral"}>
-                      {t(
-                        row.short_type === "original"
-                          ? "admin.shorts.type_original"
-                          : "admin.shorts.type_clip",
-                      )}
-                    </Badge>
-                  </td>
                   <td className="px-3 py-2 text-ink-muted">
-                    {row.short_type === "original" ? "—" : row.linked_title_name}
+                    {row.linked_title_name || "—"}
                   </td>
                   <td className="px-3 py-2 keep-ltr tabular-nums text-ink-muted">
                     {row.duration_sec}s
@@ -196,28 +154,10 @@ export function ShortsPage() {
                       {t(`admin.shorts.status_${row.status}`)}
                     </Badge>
                   </td>
-                  <td
-                    className={cn(
-                      "px-3 py-2 keep-ltr tabular-nums text-[12px]",
-                      row.short_type !== "original"
-                        ? "text-ink-muted"
-                        : rightsEndState(row.rights_end).tone === "danger"
-                          ? "text-danger"
-                          : rightsEndState(row.rights_end).tone === "warning"
-                            ? "text-warning"
-                            : "text-ink-muted",
-                    )}
-                  >
-                    {row.short_type === "original" ? rightsEndState(row.rights_end).label : "—"}
-                  </td>
-                  <td className="px-3 py-2 text-ink-muted">
-                    {row.is_featured ? row.featured_rank || "—" : "—"}
-                  </td>
                   <td className="px-3 py-2 tabular-nums">{row.views}</td>
-                  <td className="px-3 py-2 tabular-nums">{row.completion_rate}%</td>
-                  <td className="px-3 py-2 tabular-nums">{row.full_title_clicks}</td>
+                  <td className="px-3 py-2 tabular-nums">{row.likes}</td>
                   <td className="px-3 py-2 keep-ltr text-[12px] text-ink-muted">
-                    {row.publish_at ? new Date(row.publish_at).toLocaleDateString("en-GB") : "—"}
+                    {row.publish_at ? formatLocal(row.publish_at, { dateStyle: "medium", timeStyle: null }) : "—"}
                   </td>
                 </tr>
               ))}

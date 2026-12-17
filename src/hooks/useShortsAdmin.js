@@ -27,27 +27,11 @@ export function useShortDetail(shortId) {
   });
 }
 
-export function useShortStats(shortId, periodDays = 30) {
-  return useQuery({
-    queryKey: [...SHORTS_LIST_KEY, "stats", shortId, periodDays],
-    enabled: Boolean(shortId),
-    queryFn: () => shortsAdminService.stats({ short_id: shortId, period_days: periodDays }),
-  });
-}
-
 /** Any workflow action: one invalidation for every list and detail. */
 export function useShortAction() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ action, payload }) => {
-      if (action === "feature") return shortsAdminService.feature(...payload);
-      if (action === "reject") return shortsAdminService.reject(...payload);
-      if (action === "publish") return shortsAdminService.publish(...payload);
-      if (action === "submit") return shortsAdminService.submit(...payload);
-      if (action === "bulk") return shortsAdminService.bulk(...payload);
-      if (action === "addSubtitle") return shortsAdminService.addSubtitle(payload);
-      return shortsAdminService[action](...payload);
-    },
+    mutationFn: ({ action, payload }) => shortsAdminService[action](...payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: SHORTS_LIST_KEY });
     },

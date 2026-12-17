@@ -1,5 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { requireAuth } from "../lib/auth.js";
+import { findOwnProfile } from "../lib/functionAccess.js";
+import { signStoredVideoUrl } from "../lib/r2.js";
 
 export async function playbackRoutes(fastify, options) {
   // Start playback session
@@ -51,7 +53,8 @@ export async function playbackRoutes(fastify, options) {
 
     // Lookup saved progress
     let savedPosition = 0;
-    if (profile_id) {
+    streamUrl = await signStoredVideoUrl(streamUrl);
+    if (profile_id && (await findOwnProfile(request.user, profile_id))) {
       const progress = await prisma.playbackProgress.findFirst({
         where: {
           profile_id,
@@ -99,6 +102,10 @@ export async function playbackRoutes(fastify, options) {
       });
     }
 
+    if (!(await findOwnProfile(request.user, profile_id))) {
+      return reply.status(404).send({ ok: false, error: { code: "not_found", message: "Profile not found." } });
+    }
+
     const progress = await prisma.playbackProgress.upsert({
       where: {
         profile_id_title_id_episode_id: {
@@ -128,7 +135,7 @@ export async function playbackRoutes(fastify, options) {
   // Get continue watching list
   fastify.get("/api/v1/playback/continue-watching", { preHandler: requireAuth }, async (request, reply) => {
     const { profile_id } = request.query || {};
-    if (!profile_id) {
+    if (!(await findOwnProfile(request.user, profile_id))) {
       return reply.send({ ok: true, data: { items: [] } });
     }
 

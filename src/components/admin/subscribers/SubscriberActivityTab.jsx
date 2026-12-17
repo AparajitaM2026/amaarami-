@@ -6,18 +6,18 @@ import { t } from "@/i18n";
 
 const day = (value) => (value ? formatLocal(value, { dateStyle: "medium", timeStyle: "short" }) : "—");
 
-/** Watching summary for the last 30 days. */
+/** What the account's profiles have watched. */
 export function ActivityPanel({ activity }) {
   return (
     <div className="space-y-4">
       <dl className="grid gap-3 sm:grid-cols-3">
         <div>
-          <dt className="text-ink-muted">{t("subscribers.detail.sessions_30d")}</dt>
-          <dd className="font-display text-d4 text-ink">{activity.sessions_30d}</dd>
+          <dt className="text-ink-muted">{t("subscribers.detail.titles_30d")}</dt>
+          <dd className="font-display text-d4 text-ink">{activity.titles_30d}</dd>
         </div>
         <div>
-          <dt className="text-ink-muted">{t("subscribers.detail.watch_hours")}</dt>
-          <dd className="font-display text-d4 text-ink">{activity.watch_hours_30d} h</dd>
+          <dt className="text-ink-muted">{t("subscribers.detail.watch_hours_total")}</dt>
+          <dd className="font-display text-d4 text-ink">{activity.watch_hours} h</dd>
         </div>
         <div>
           <dt className="text-ink-muted">{t("subscribers.detail.last_watched")}</dt>

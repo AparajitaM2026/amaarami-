@@ -5,6 +5,7 @@ import { ViewAsMenu } from "@/components/admin/ViewAsMenu";
 import { CountrySwitcher } from "@/components/dev/CountrySwitcher";
 import { accessService } from "@/services/accessService";
 import { IconButton } from "@/components/ui/DsButton";
+import { FREE_ACCESS } from "@/config/access";
 import { findNavItem } from "@/config/adminNav";
 import { useAccess } from "@/hooks/useAccess";
 import { useAuth } from "@/lib/AuthContext";
@@ -78,8 +79,12 @@ export function AdminTopbar({ collapsed = false, onToggleCollapse, onOpenMenu })
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        <ViewAsMenu />
-        <CountrySwitcher />
+        {FREE_ACCESS ? null : (
+          <>
+            <ViewAsMenu />
+            <CountrySwitcher />
+          </>
+        )}
         <EnvironmentPill />
         <div className="hidden min-w-0 text-end md:block">
           <p className="truncate text-sm text-ink">{userName}</p>

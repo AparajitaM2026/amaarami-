@@ -42,7 +42,7 @@
     },
     "shorts": {
       "title": "Shorts",
-      "subtitle": "Vertical clips cut from catalogue titles.",
+      "subtitle": "Vertical clips. Link one to a film to show a Watch now button.",
       "new": "New clip",
       "search_placeholder": "Search a clip or its title",
       "filter_status": "Status",
@@ -71,7 +71,6 @@
       "clip_title": "Clip title",
       "description": "Description",
       "language": "Language",
-      "linked_title": "Linked title",
       "linked_episode": "Episode (optional)",
       "start_offset": "Start at (mm:ss)",
       "maturity": "Maturity",
@@ -80,14 +79,14 @@
       "add_subtitle": "Add subtitle",
       "featured": "Featured",
       "featured_rank": "Featured rank (1-3)",
-      "save": "Save draft",
+      "save": "Save",
       "submit": "Send for review",
       "approve": "Approve",
       "reject": "Reject",
       "publish": "Publish",
       "archive": "Archive",
       "reject_reason": "Reason for rejection",
-      "transcoding_note": "Cutting clips from full titles and converting to adaptive streaming is done outside Base44 for now — upload ready-made vertical clips.",
+      "transcoding_note": "Upload a finished vertical MP4 clip, 5 to 90 seconds long.",
       "preview": "9:16 preview",
       "saved": "Clip saved.",
       "submitted": "Sent for review.",
@@ -111,8 +110,8 @@
       "period": "Period",
       "days": "{count} days",
       "top_shorts": "Top shorts",
-      "top_shorts_sub": "By views, last 7 days",
-      "no_stats": "No viewing yet in this period.",
+      "top_shorts_sub": "By views",
+      "no_stats": "No views yet.",
       "status_draft": "Draft",
       "status_in_review": "In review",
       "status_published": "Published",
@@ -155,7 +154,14 @@
       "plans_clicks": "Plans clicks",
       "cta_rate": "CTA rate",
       "cta_short": "CTA",
-      "type_all": "All types"
+      "type_all": "All types",
+      "views_count": "{count, plural, one {# view} other {# views}}",
+      "done": {
+        "submit": "Sent for review",
+        "reject": "Sent back to draft",
+        "publish": "Published",
+        "archive": "Archived"
+      }
     }
   }
 }

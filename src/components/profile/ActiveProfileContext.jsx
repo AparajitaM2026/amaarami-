@@ -5,6 +5,7 @@ import { useMyAccount, MY_ACCOUNT_KEY } from "@/hooks/useMyAccount";
 import { useMyProfiles, MY_PROFILES_KEY } from "@/hooks/useMyProfiles";
 import { accountService } from "@/services/accountService";
 import { deviceService } from "@/services/deviceService";
+import { settleAds } from "@/config/ads";
 import { geoService } from "@/services/geoService";
 import { getDeviceKey, describeDevice } from "@/lib/deviceKey";
 import { getDeviceSession } from "@/lib/deviceSession";
@@ -92,6 +93,14 @@ export function ActiveProfileProvider({ children }) {
       return null;
     });
   }, [profiles, storageReady]);
+
+  const chosen = profiles.find((row) => row.id === activeProfileId);
+  const isKids = Boolean(chosen?.is_kids);
+  const adFreeUntil = accountQuery.data?.ad_free_until ?? null;
+  const canSettleAds = Boolean(chosen) && accountQuery.isSuccess;
+  useEffect(() => {
+    if (canSettleAds) settleAds({ isKids, isAdFree: Boolean(adFreeUntil) });
+  }, [canSettleAds, isKids, adFreeUntil]);
 
   const setActiveProfile = useCallback((profile) => {
     const id = typeof profile === "string" ? profile : (profile?.id ?? null);

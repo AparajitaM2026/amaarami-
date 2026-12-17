@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { FileWarning, ScrollText } from "lucide-react";
 import { Badge } from "@/components/ui/DsBadge";
 import { LegalMarkdown } from "@/components/legal/LegalMarkdown";
@@ -6,13 +7,17 @@ import { EmptyState, ErrorState } from "@/components/ui/States";
 import { useCountry } from "@/hooks/useCountry";
 import { useLegalDocument } from "@/hooks/useLegalDocuments";
 import { formatLocal } from "@/domain/dates";
+import { FREE_ACCESS } from "@/config/access";
 import { LEGAL_DOC_TYPE } from "@/domain/enums";
 import { t } from "@/i18n";
+
+const PAID_ONLY = new Set(["billing", "refund"]);
 
 /** /legal/:docType — the market's document for the requested type. */
 export function LegalPage({ docType }) {
   const { country } = useCountry();
-  const market = country ?? "";
+  // The documents apply everywhere; the market only picks a local version if one exists.
+  const market = country || "GLOBAL";
   const known = LEGAL_DOC_TYPE.includes(docType);
   const query = useLegalDocument(known ? docType : null, market);
 
@@ -66,11 +71,9 @@ export function LegalPage({ docType }) {
 
         <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-subtle">
           {document.version ? <Badge>{t("legal.version", { version: document.version })}</Badge> : null}
-          <span>{document.market}</span>
+          {document.market && document.market !== "GLOBAL" ? <span>{document.market}</span> : null}
           {document.published_at ? (
-            <span>
-              · {t("legal.published", { date: formatLocal(document.published_at, { locale: "en-GB" }) })}
-            </span>
+            <span>{t("legal.effective", { date: formatLocal(document.published_at, { locale: "en-GB", dateStyle: "long", timeStyle: null }) })}</span>
           ) : null}
         </div>
 
@@ -86,6 +89,25 @@ export function LegalPage({ docType }) {
       <h1 className="font-display text-d3 font-semibold text-ink">{title}</h1>
       <p className="mt-2 text-sm text-ink-muted">{t("pages.legal.subtitle")}</p>
       <div className="mt-8">{body}</div>
+
+      <nav aria-labelledby="other-policies" className="mt-14 border-t border-line pt-8">
+        <h2 id="other-policies" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+          {t("legal.other_policies")}
+        </h2>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {LEGAL_DOC_TYPE.filter((type) => type !== docType && !(FREE_ACCESS && PAID_ONLY.has(type))).map((type) => (
+            <li key={type}>
+              <Link
+                to="/legal/$docType"
+                params={{ docType: type }}
+                className="inline-flex rounded-full border border-line px-3.5 py-1.5 text-[13px] text-ink-muted transition-colors duration-150 hover:border-brand/60 hover:text-brand"
+              >
+                {t(`legal.types.${type}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

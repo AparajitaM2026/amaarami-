@@ -56,7 +56,7 @@ const HOST = "0.0.0.0";
 const start = async () => {
   try {
     await fastify.listen({ port: PORT, host: HOST });
-    console.log(`\n🚀 [AmarAmi] Independent SVOD Server running at http://localhost:${PORT}`);
+    console.log(`\n🚀 [AmarAmi] Server running at http://localhost:${PORT}`);
     console.log(`📡 Connected to Neon PostgreSQL Database`);
     startScheduler();
   } catch (err) {

@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarClock, PlayCircle, TimerReset, XCircle } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { ArrowLeft, CalendarClock, XCircle } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/DsButton";
 import { Modal } from "@/components/ui/DsModal";
 import { Input } from "@/components/ui/DsFields";
-import { DevBadge, Badge } from "@/components/ui/DsBadge";
 import { StatusBadge } from "@/components/billing/StatusBadge";
 import { ErrorState } from "@/components/ui/States";
 import { Skeleton } from "@/components/ui/DsSkeleton";
@@ -19,68 +17,43 @@ import { formatLocal } from "@/domain/dates";
 import { formatMoney } from "@/domain/money";
 import { t } from "@/i18n";
 
-function day(value) {
-  return value ? formatLocal(value, { dateStyle: "medium", timeStyle: null }) : "—";
-}
+const day = (value) => formatLocal(value, { dateStyle: "medium", timeStyle: null });
 
-/** /admin/monetisation/subscriptions/:id — timeline, money and lifecycle actions. */
+/** /admin/monetisation/subscriptions/:id — one viewer's ad-free access and payments. */
 export function SubscriptionDetailPage() {
   const { subscriptionId } = useParams({ strict: false });
   const query = useAdminSubscription(subscriptionId);
-  const access = useAccess();
-  const canEdit = access.can("subscriptions", "edit");
+  const canEdit = useAccess().can("subscriptions", "edit");
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [cancelOpen, setCancelOpen] = useState(false);
-  const [extendOpen, setExtendOpen] = useState(false);
-  const [immediately, setImmediately] = useState(false);
-  const [reason, setReason] = useState("");
+  const [dialog, setDialog] = useState("");
   const [days, setDays] = useState("30");
+  const [reason, setReason] = useState("");
 
-  const refresh = async () => {
+  const finish = async (message) => {
     await queryClient.invalidateQueries({ queryKey: ADMIN_SUBS_KEY });
+    setDialog("");
+    toast({ title: message });
   };
-
-  const cancel = useMutation({
-    mutationFn: () =>
-      monetisationService.cancelSubscription({ subscription_id: subscriptionId, immediately, reason }),
-    onSuccess: async () => {
-      await refresh();
-      setCancelOpen(false);
-      toast({ title: t("common.confirm") });
-    },
-  });
-
   const extend = useMutation({
     mutationFn: () => monetisationService.extendSubscription({ subscription_id: subscriptionId, days: Number(days) }),
-    onSuccess: async () => {
-      await refresh();
-      setExtendOpen(false);
-      toast({ title: t("common.save") });
-    },
+    onSuccess: () => finish(t("adfree.extended")),
   });
-
-  const dev = useMutation({
-    mutationFn: (action) => monetisationService.devAction({ subscription_id: subscriptionId, action }),
-    onSuccess: async () => {
-      await refresh();
-      await queryClient.invalidateQueries({ queryKey: ["admin", "billing", "transactions"] });
-    },
+  const stop = useMutation({
+    mutationFn: () => monetisationService.cancelSubscription({ subscription_id: subscriptionId, reason }),
+    onSuccess: () => finish(t("adfree.stopped")),
   });
 
   if (query.isPending) return <Skeleton className="h-80 w-full rounded-card" />;
   if (query.isError) return <ErrorState message={query.error?.message} onRetry={query.refetch} />;
 
-  const data = query.data || {};
-  const subscription = data.subscription || (data.id ? data : null);
-  const account = data.account || subscription?.account || null;
-  const events = data.events ?? [];
-  const transactions = data.transactions ?? [];
-  const invoices = data.invoices ?? [];
-
-  if (!subscription) {
-    return <ErrorState message="Subscription not found" onRetry={query.refetch} />;
-  }
+  const { subscription, payments } = query.data;
+  const facts = [
+    [t("adfree.ends"), day(subscription.current_period_end)],
+    [t("adfree.started"), day(subscription.created_at)],
+    [t("adfree.source"), t(subscription.source === "paid" ? "adfree.paid" : "adfree.gift")],
+    [t("adfree.plan"), subscription.plan_name],
+  ];
 
   return (
     <div>
@@ -89,182 +62,95 @@ export function SubscriptionDetailPage() {
         className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {t("monetisation.subs_title")}
+        {t("adfree.title")}
       </Link>
 
       <PageHeader
-        title={`${account?.email ?? subscription?.account_id ?? "Subscription"} · ${subscription?.plan?.name ?? ""}`}
-        subtitle={t("monetisation.detail_title")}
+        title={subscription.account_email || subscription.account_id}
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="secondary" disabled={!canEdit} onClick={() => setExtendOpen(true)}>
-              <CalendarClock className="h-4 w-4" aria-hidden="true" />
-              {t("monetisation.extend")}
-            </Button>
-            <Button size="sm" variant="danger" disabled={!canEdit} onClick={() => setCancelOpen(true)}>
-              <XCircle className="h-4 w-4" aria-hidden="true" />
-              {t("monetisation.cancel_sub")}
-            </Button>
-          </div>
+          canEdit ? (
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={() => setDialog("extend")}>
+                <CalendarClock className="h-4 w-4" aria-hidden="true" />
+                {t("adfree.extend")}
+              </Button>
+              {subscription.status === "active" ? (
+                <Button size="sm" variant="danger" onClick={() => setDialog("stop")}>
+                  <XCircle className="h-4 w-4" aria-hidden="true" />
+                  {t("adfree.stop")}
+                </Button>
+              ) : null}
+            </div>
+          ) : null
         }
       />
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="mt-4">
         <StatusBadge status={subscription.status} />
-        <Badge variant="neutral">{subscription.source}</Badge>
-        {subscription.is_simulated ? <DevBadge /> : null}
       </div>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          [t("monetisation.plan"), subscription.plan?.name ?? "—"],
-          [t("billing.tab.next_billing"), day(subscription.current_period_end)],
-          [t("billing.tab.trial_ends"), day(subscription.trial_end)],
-          [
-            t("billing.checkout.price"),
-            subscription.price
-              ? formatMoney(subscription.price.amount_minor, subscription.price.currency)
-              : "—",
-          ],
-        ].map(([label, value]) => (
+      <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {facts.map(([label, value]) => (
           <div key={label} className="rounded-card border border-line bg-surface p-4">
-            <p className="text-[12px] uppercase tracking-[0.08em] text-ink-subtle">{label}</p>
-            <p className="mt-1 text-sm text-ink">{value}</p>
+            <dt className="text-[12px] uppercase tracking-[0.08em] text-ink-subtle">{label}</dt>
+            <dd className="mt-1 text-sm text-ink">{value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       <section className="mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-[18px] font-semibold text-ink">{t("monetisation.dev_actions")}</h2>
-          <DevBadge />
-        </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            loading={dev.isPending && dev.variables === "run_renewal"}
-            disabled={!canEdit || dev.isPending}
-            onClick={() => dev.mutate("run_renewal")}
-          >
-            <PlayCircle className="h-4 w-4" aria-hidden="true" />
-            {t("monetisation.run_renewal")}
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            loading={dev.isPending && dev.variables === "jump_to_period_end"}
-            disabled={!canEdit || dev.isPending}
-            onClick={() => dev.mutate("jump_to_period_end")}
-          >
-            <TimerReset className="h-4 w-4" aria-hidden="true" />
-            {t("monetisation.jump_to_end")}
-          </Button>
-        </div>
+        <h2 className="font-display text-[18px] font-semibold text-ink">{t("adfree.payments")}</h2>
+        {payments.length === 0 ? (
+          <p className="mt-2 text-sm text-ink-muted">{t("adfree.no_payments")}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line rounded-card border border-line">
+            {payments.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
+                <span className="text-ink">{formatMoney(row.amount_minor, row.currency)}</span>
+                <span className="text-ink-subtle">
+                  {day(row.created_at)} · {row.provider} · {row.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <section>
-          <h2 className="font-display text-[18px] font-semibold text-ink">{t("monetisation.events")}</h2>
-          {events.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-muted">{t("monetisation.no_events")}</p>
-          ) : (
-            <ol className="mt-3 space-y-3 border-s border-line ps-4">
-              {events.map((event) => (
-                <li key={event.id} className="relative">
-                  <span className="absolute -start-[21px] top-1.5 h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
-                  <p className="text-sm text-ink">{event.event_type}</p>
-                  <p className="text-[12px] text-ink-subtle">
-                    {day(event.created_date)} · {event.source}
-                    {event.to_status ? ` · ${event.to_status}` : ""}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-
-        <section>
-          <h2 className="font-display text-[18px] font-semibold text-ink">{t("monetisation.transactions")}</h2>
-          {transactions.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-muted">{t("monetisation.empty")}</p>
-          ) : (
-            <ul className="mt-3 divide-y divide-line rounded-card border border-line">
-              {transactions.map((row) => (
-                <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
-                  <span className="text-ink">
-                    {row.txn_type} · {formatMoney(row.amount_minor, row.currency)}
-                  </span>
-                  <span className="flex items-center gap-2 text-ink-subtle">
-                    <Badge variant={row.status === "succeeded" ? "success" : row.status === "failed" ? "danger" : "warning"}>
-                      {row.status}
-                    </Badge>
-                    {row.invoice_no}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
       <Modal
-        open={cancelOpen}
-        onOpenChange={setCancelOpen}
-        title={t("monetisation.cancel_sub")}
+        open={dialog === "extend"}
+        onOpenChange={(open) => setDialog(open ? "extend" : "")}
+        title={t("adfree.extend")}
         footer={
           <>
-            <Button variant="ghost" size="sm" onClick={() => setCancelOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button variant="danger" size="sm" loading={cancel.isPending} onClick={() => cancel.mutate()}>
-              {t("common.confirm")}
-            </Button>
-          </>
-        }
-      >
-        <div className="mt-4 space-y-3">
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <input
-              type="checkbox"
-              checked={immediately}
-              onChange={(event) => setImmediately(event.target.checked)}
-              className="h-4 w-4"
-            />
-            {t("monetisation.cancel_now")}
-          </label>
-          <label className="block text-sm text-ink-muted">
-            {t("monetisation.reason")}
-            <Input value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1" />
-          </label>
-        </div>
-      </Modal>
-
-      <Modal
-        open={extendOpen}
-        onOpenChange={setExtendOpen}
-        title={t("monetisation.extend_title")}
-        footer={
-          <>
-            <Button variant="ghost" size="sm" onClick={() => setExtendOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button size="sm" loading={extend.isPending} onClick={() => extend.mutate()}>
-              {t("common.save")}
-            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setDialog("")}>{t("common.cancel")}</Button>
+            <Button size="sm" loading={extend.isPending} onClick={() => extend.mutate()}>{t("adfree.extend")}</Button>
           </>
         }
       >
         <label className="mt-4 block text-sm text-ink-muted">
-          {t("monetisation.extend_days")}
-          <Input
-            type="number"
-            min={1}
-            value={days}
-            onChange={(event) => setDays(event.target.value)}
-            className="mt-1 w-28"
-          />
+          {t("adfree.days")}
+          <Input type="number" min={1} value={days} onChange={(event) => setDays(event.target.value)} className="mt-1 w-28" />
         </label>
+        {extend.isError ? <p role="alert" className="mt-3 text-sm text-danger">{extend.error?.message}</p> : null}
+      </Modal>
+
+      <Modal
+        open={dialog === "stop"}
+        onOpenChange={(open) => setDialog(open ? "stop" : "")}
+        title={t("adfree.stop")}
+        description={t("adfree.stop_body")}
+        footer={
+          <>
+            <Button variant="ghost" size="sm" onClick={() => setDialog("")}>{t("common.cancel")}</Button>
+            <Button variant="danger" size="sm" loading={stop.isPending} onClick={() => stop.mutate()}>{t("adfree.stop")}</Button>
+          </>
+        }
+      >
+        <label className="mt-4 block text-sm text-ink-muted">
+          {t("adfree.reason")}
+          <Input value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1" />
+        </label>
+        {stop.isError ? <p role="alert" className="mt-3 text-sm text-danger">{stop.error?.message}</p> : null}
       </Modal>
     </div>
   );

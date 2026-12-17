@@ -234,7 +234,7 @@ export function ShortsFeedPage({ initialShortId = "", initialSeries = "" }) {
       }
       return navigate({ to: "/watch/$videoRef", params: { videoRef: linked.title_id } });
     }
-    return navigate({ to: "/plans" });
+    return linked.slug ? navigate({ to: "/title/$slug", params: { slug: linked.slug } }) : undefined;
   };
 
   if (query.isLoading) {

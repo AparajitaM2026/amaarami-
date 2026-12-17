@@ -61,22 +61,28 @@
   "nav": {
     "home": "Home",
     "movies": "Movies",
-    "series": "Series",
+    "series": "Web Series",
     "new_popular": "New & Popular",
     "my_list": "My List",
     "search": "Search",
     "profile": "Profile",
-    "shorts": "Shorts"
+    "shorts": "Shorts",
+    "live": "Live TV"
   },
   "footer": {
     "help": "Help",
-    "privacy": "Privacy",
-    "terms": "Terms",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
     "refund": "Refund Policy",
-    "grievance": "Grievance Officer",
-    "cookies": "Cookies",
+    "grievance": "Grievance Redressal",
+    "cookies": "Cookie Policy",
     "contact": "Contact",
-    "copyright": "© {year} {app_name}. All rights reserved."
+    "copyright": "© {year} {app_name}. All rights reserved.",
+    "billing": "Billing Terms",
+    "advertising": "Advertising Policy",
+    "content": "Parental Controls",
+    "legal_heading": "Legal",
+    "copyright_policy": "Copyright"
   },
   "pages": {
     "home": {
@@ -88,7 +94,7 @@
       "subtitle": "Every film in the catalogue"
     },
     "series": {
-      "title": "Series",
+      "title": "Web Series",
       "subtitle": "Seasons, episodes and returning shows"
     },
     "new": {
@@ -220,12 +226,12 @@
   },
   "landing": {
     "eyebrow": "Films and series, on demand",
-    "headline": "Unlimited films and series. One subscription.",
-    "subline": "Watch on your TV, tablet, phone and laptop. Cancel whenever you like.",
-    "get_started": "Get started",
+    "headline": "Bengali films and series. Free to watch.",
+    "subline": "Watch on your TV, tablet, phone and laptop, supported by ads.",
+    "get_started": "Sign up free",
     "cta_note": "Ready to watch? Create your account in a minute.",
     "email_invalid": "Enter a valid email address.",
-    "legal_note": "Prices, plans and catalogue vary by market.",
+    "legal_note": "The catalogue varies by market.",
     "features": {
       "anywhere": {
         "title": "Watch anywhere",
@@ -249,7 +255,7 @@
       },
       "cost": {
         "q": "How much does it cost?",
-        "a": "Plans and prices are shown on the plans page in your local currency."
+        "a": "Nothing. AmaarAmi is free and supported by advertising."
       },
       "devices": {
         "q": "Which devices are supported?",
@@ -351,7 +357,10 @@
       "profiles": "Profiles",
       "devices": "Devices",
       "status": "Account status",
-      "used_of": "{used} of {max}"
+      "used_of": "{used} of {max}",
+      "ads": "Advertising",
+      "ads_off": "No ads until {date}",
+      "ads_on": "Free, with ads"
     },
     "devices": {
       "subtitle": "Every device signed in to this account.",
@@ -364,12 +373,13 @@
       "revoke_title": "Revoke this device?",
       "revoke_message": "It will need to sign in again to watch.",
       "sign_out": "Sign out",
-      "sign_out_all": "Sign out of all other devices",
-      "sign_out_all_title": "Sign out everywhere else?",
-      "sign_out_all_message": "Every other device will need to sign in again.",
+      "sign_out_all": "Sign out everywhere",
+      "sign_out_all_title": "Sign out on every device?",
+      "sign_out_all_message": "You will be signed out here too and can sign in again straight away.",
       "signed_out_all": "Other devices signed out.",
       "empty_title": "No devices",
-      "empty_message": "Devices appear here after you sign in on them."
+      "empty_message": "Devices appear here after you sign in on them.",
+      "sign_out_all_help": "Used AmaarAmi on a shared phone or computer? This ends every session of your account, on every device."
     },
     "privacy": {
       "subtitle": "Marketing consent and your data rights.",
@@ -412,12 +422,18 @@
     "version": "Version {version}",
     "published": "Published {date}",
     "types": {
-      "privacy": "Privacy Policy",
       "terms": "Terms of Use",
-      "refund": "Refund Policy",
-      "grievance": "Grievance Officer",
-      "cookies": "Cookie Policy"
-    }
+      "billing": "Subscription, Billing and Auto-Renewal Terms",
+      "refund": "Cancellation and Refund Policy",
+      "privacy": "Privacy Policy",
+      "cookies": "Cookie, SDK and Ad-Tracking Policy",
+      "advertising": "Advertising Policy",
+      "content": "Content Classification and Parental Controls Policy",
+      "copyright": "Copyright and Content Takedown Policy",
+      "grievance": "Grievance Redressal Policy"
+    },
+    "effective": "Effective {date}",
+    "other_policies": "Other policies"
   },
   "errors": {
     "not_found": "We couldn't find that page.",
@@ -473,7 +489,7 @@
       "overview": "Overview",
       "content": "Content",
       "experience": "Experience",
-      "subscribers": "Subscribers",
+      "subscribers": "Viewers & support",
       "monetisation": "Monetisation",
       "engagement": "Engagement",
       "insights": "Insights",
@@ -483,21 +499,21 @@
     "nav": {
       "dashboard": "Dashboard",
       "titles": "Titles",
-      "series": "Series",
+      "series": "Web Series",
       "collections": "Collections",
       "people": "People",
-      "genres_tags": "Genres & Tags",
+      "genres_tags": "Genres",
       "video_assets": "Video Assets",
       "rights": "Rights & Licensors",
       "publishing": "Publishing Queue",
       "homepage_rows": "Homepage Rows",
       "banners": "Banners",
-      "subscribers": "Subscribers",
-      "profiles_devices": "Profiles & Devices",
+      "subscribers": "Viewers",
+      "profiles_devices": "Profiles & avatars",
       "support_tickets": "Support Tickets",
       "data_requests": "Data Requests",
       "plans": "Plans & Prices",
-      "subscriptions": "Subscriptions",
+      "subscriptions": "Ad-free access",
       "transactions": "Transactions",
       "invoices": "Invoices",
       "refunds": "Refunds",
@@ -517,7 +533,12 @@
       "audit_log": "Audit Log",
       "dev_mailbox": "Dev Mailbox",
       "dev_design_system": "Design System",
-      "dev_permission_probe": "Permission Probe"
+      "dev_permission_probe": "Permission Probe",
+      "help_articles": "Help articles",
+      "live_channels": "Live channels",
+      "content_requests": "Film requests",
+      "canned_replies": "Canned replies",
+      "users": "Admin access"
     },
     "environment_label": "Environment",
     "filters": {
@@ -537,7 +558,7 @@
       "error_message": "Try again in a moment."
     },
     "settings_page": {
-      "subtitle": "Platform keys and values. Values are stored as text and parsed by their type.",
+      "subtitle": "Site settings and legal documents.",
       "new": "New setting",
       "key": "Key",
       "value": "Value",
@@ -582,9 +603,9 @@
       "empty_message": "Load the platform defaults to create the global, India and UAE markets."
     },
     "data_requests_page": {
-      "subtitle": "Access, correction and deletion requests from subscribers.",
+      "subtitle": "Viewers asking for a copy, a correction or the deletion of their data.",
       "type": "Type",
-      "user": "Subscriber",
+      "user": "Viewer",
       "status": "Status",
       "created": "Received",
       "due": "Due",
@@ -596,12 +617,12 @@
       "all": "All statuses"
     },
     "profiles_devices_page": {
-      "subtitle": "Look up an account's profiles and devices, and curate the avatar library.",
-      "accounts_tab": "Profiles & devices",
+      "subtitle": "Look up an account's profiles, see what is playing and manage avatars.",
+      "accounts_tab": "Account lookup",
       "avatars_tab": "Avatars",
-      "email": "Subscriber email",
+      "email": "Viewer's email",
       "lookup": "Find an account",
-      "lookup_help": "Search by the email the subscriber signed in with.",
+      "lookup_help": "Search by the email the viewer signed in with.",
       "lookup_action": "Look up",
       "not_found": "No account found for that email.",
       "profiles": "Profiles",
@@ -831,7 +852,7 @@
   },
   "catalogue": {
     "reference": {
-      "subtitle": "Genres, tags and languages used across the catalogue.",
+      "subtitle": "Drag to change the order viewers see.",
       "tab_genres": "Genres",
       "tab_tags": "Tags",
       "tab_languages": "Languages",
@@ -1189,17 +1210,17 @@
       "error_browser": "Browser",
       "error_player": "Player",
       "title": "Video",
-      "subtitle": "Simulated delivery. Real transcoding and DRM are connected on our own servers.",
+      "subtitle": "The main video and trailer of every title.",
       "main": "Main video",
-      "others": "Trailers and extras",
+      "others": "Trailer",
       "add": "Add video",
-      "add_other": "Add trailer or extra",
+      "add_other": "Add trailer",
       "role": "Role",
       "role_main": "Main",
       "role_trailer": "Trailer",
       "role_extra": "Extra",
       "stream_url": "Stream URL",
-      "stream_help": "Paste a public HLS .m3u8 or MP4 test stream. The simulator stores it as is.",
+      "stream_help": "Paste the https link of an .mp4 file or an HLS .m3u8 playlist. It replaces the current one.",
       "err_empty": "Paste the stream URL for this asset.",
       "err_http": "The stream URL must start with http:// or https://.",
       "err_not_stream": "This is a web page, not a video stream. Use an HLS (.m3u8) or MP4 link. In production, trailers are uploaded to the video platform.",
@@ -1219,7 +1240,7 @@
       "deleted": "Video asset removed",
       "delete": "Delete asset",
       "delete_title": "Delete this video asset?",
-      "delete_body": "The asset, its subtitles and its audio tracks are removed.",
+      "delete_body": "Viewers can no longer play it. The file itself stays in storage.",
       "none": "No video attached yet.",
       "episode_section": "Episode video",
       "subtitle_section": "Subtitles",
@@ -1249,7 +1270,9 @@
       "audio_deleted": "Audio track removed",
       "audio_kind_main": "Main",
       "audio_kind_dub": "Dub",
-      "audio_kind_description": "Audio description"
+      "audio_kind_description": "Audio description",
+      "replace": "Replace",
+      "series_main": "A series has no film of its own. Add a video to each episode under Seasons."
     },
     "rights": {
       "title": "Rights",
@@ -1365,7 +1388,7 @@
     "tabs": {
       "details": "Details",
       "localization": "Localisation",
-      "genres": "Genres and tags",
+      "genres": "Genres",
       "cast": "Cast and crew",
       "seasons": "Seasons and episodes",
       "availability": "Availability",
@@ -1604,7 +1627,7 @@
     "type": "Type",
     "any": "Any",
     "movies": "Movies",
-    "series": "Series",
+    "series": "Web Series",
     "language": "Language",
     "year_from": "Year from",
     "year_to": "Year to",
@@ -1615,7 +1638,7 @@
   },
   "homepage": {
     "title": "Homepage Rows",
-    "subtitle": "The order, targeting and content of every row on the subscriber home page.",
+    "subtitle": "The rows of the home page, in the order viewers see them.",
     "banners_title": "Banners",
     "banners_subtitle": "The rotating hero at the top of the home page.",
     "new_row": "New row",
@@ -1644,7 +1667,7 @@
     "always": "Always on",
     "items_count": "{count} {count, plural, one {title} other {titles}}",
     "preview_title": "Preview",
-    "preview_hint": "Built by the same rule the subscriber pages use.",
+    "preview_hint": "What a visitor sees right now.",
     "country": "Country",
     "profile_type": "Profile",
     "adults": "Adult",
@@ -2110,7 +2133,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Subscriptions, revenue and viewing at a glance.",
+    "subtitle": "Who is watching, what they watch and what needs attention.",
     "last_days": "Last {count} days",
     "all_markets": "All markets",
     "include_simulated": "Include simulated data",
@@ -2128,7 +2151,13 @@
       "mrr": "MRR",
       "revenue": "Revenue",
       "plays_today": "Plays today",
-      "watch_hours": "Watch hours"
+      "watch_hours": "Watch hours",
+      "watching_now": "Watching now",
+      "plays": "Plays",
+      "registered": "Registered viewers",
+      "new_viewers": "New viewers",
+      "published_titles": "Published titles",
+      "live_channels": "Live channels on air"
     },
     "chart": {
       "active": "Active subscriptions",
@@ -2139,7 +2168,12 @@
       "revenue_market_sub": "Collected in the selected period",
       "top_titles": "Top titles",
       "top_titles_sub": "By plays in the selected period",
-      "plays_unit": "plays"
+      "plays_unit": "plays",
+      "plays": "Plays per day",
+      "plays_sub": "Films, episodes and live TV",
+      "new_viewers": "New viewers per day",
+      "new_viewers_sub": "Accounts created",
+      "top_channels": "Top live channels"
     },
     "series": {
       "new": "New",
@@ -2147,15 +2181,23 @@
     },
     "alerts": {
       "title": "Alerts",
-      "none": "Nothing needs attention."
-    }
+      "none": "Nothing needs attention.",
+      "open_tickets": "Support tickets waiting",
+      "live_down": "Live channels not working",
+      "playback_errors": "Playback errors in the last 24 hours",
+      "in_review": "Titles waiting for review",
+      "data_requests_due": "Privacy requests to answer"
+    },
+    "range": "Period",
+    "counting_since": "Plays and watch hours are counted since {date}.",
+    "counting_soon": "Plays and watch hours are counted from now on."
   },
   "subscribers": {
-    "title": "Subscribers",
-    "subtitle": "Every account, its plan and its billing health.",
-    "search": "Search name, email or account id",
+    "title": "Viewers",
+    "subtitle": "Everyone who registered. Watching is free, so an account only keeps a list and a place to resume.",
+    "search": "Search name or email",
     "col": {
-      "name": "Subscriber",
+      "name": "Viewer",
       "email": "Email",
       "country": "Country",
       "market": "Market",
@@ -2176,17 +2218,18 @@
     "exported": "{count, plural, one {# row exported} other {# rows exported}}",
     "suspend_selected": "Suspend selected",
     "masked_note": "Personal data is masked until you reveal it. Every reveal is audited.",
-    "empty": "No subscribers match these filters",
+    "empty": "No viewers match these filters",
     "empty_body": "Try a wider date range or clear the filters.",
     "account": {
       "active": "Active",
       "suspended": "Suspended",
-      "suspended_note": "This account is suspended and cannot start playback."
+      "suspended_note": "This account is suspended and cannot start playback.",
+      "closed": "Closed"
     },
     "action": {
       "suspend": "Suspend account",
       "reactivate": "Reactivate account",
-      "sign_out_all": "Sign out all devices",
+      "sign_out_all": "Sign out everywhere",
       "reason": "Reason",
       "body": "{count, plural, one {Suspend # account? They cannot start playback until you reactivate them.} other {Suspend # accounts? They cannot start playback until you reactivate them.}}",
       "bulk_suspend_body": "{count, plural, one {Suspend # selected account?} other {Suspend # selected accounts?}}",
@@ -2203,7 +2246,7 @@
       "data_requests": "Data requests"
     },
     "detail": {
-      "back": "Back to subscribers",
+      "back": "Back to viewers",
       "account_id": "Account id",
       "user_id": "User id",
       "add_note": "Add note",
@@ -2239,7 +2282,9 @@
       "watch_hours": "Watch hours",
       "sessions_30d": "Sessions (30 days)",
       "events": "Events",
-      "billing_company": "Billing entity"
+      "billing_company": "Billing entity",
+      "titles_30d": "Titles watched in 30 days",
+      "watch_hours_total": "Hours watched"
     }
   },
   "analyticsPage": {
@@ -2271,12 +2316,14 @@
     "date": "Requested",
     "redownload": "Run again",
     "entity_name": {
-      "subscribers": "Subscribers",
+      "subscribers": "Viewers",
       "subscriptions": "Subscriptions",
       "transactions": "Transactions",
       "invoices": "Invoices",
       "titles": "Titles",
-      "title_stats": "Title stats"
+      "title_stats": "Views per title",
+      "support_tickets": "Support tickets",
+      "data_requests": "Privacy requests"
     },
     "status_name": {
       "queued": "Queued",
@@ -2521,5 +2568,34 @@
     "ios_step_share": "Tap the Share button in the Safari toolbar.",
     "ios_step_add": "Choose \"Add to Home Screen\".",
     "ios_step_done": "Tap Add — {app_name} opens full screen from your home screen."
+  },
+  "adminRequests": {
+    "title": "Film requests",
+    "type_unknown": "Not said"
+  },
+  "adfree": {
+    "title": "Ad-free access",
+    "subtitle": "Viewers who watch without ads. Everyone else watches free with ads.",
+    "give": "Give ad-free access",
+    "email": "Viewer's email",
+    "days": "Number of days",
+    "give_help": "The viewer must have an account. If they already have ad-free access, the days are added at the end.",
+    "given": "Ad-free access given",
+    "plan": "Plan",
+    "source": "How",
+    "paid": "Paid",
+    "gift": "Given by staff",
+    "ends": "Ad-free until",
+    "started": "Started",
+    "any_status": "Any status",
+    "empty": "Nobody has ad-free access yet.",
+    "extend": "Add days",
+    "extended": "Days added",
+    "stop": "End now",
+    "stop_body": "This viewer sees ads again from their next visit. No money is refunded by this.",
+    "stopped": "Ad-free access ended",
+    "reason": "Reason (for the audit log)",
+    "payments": "Payments",
+    "no_payments": "No payments."
   }
 }

@@ -1,0 +1,60 @@
+# AmaarAmi free + ads, paid bina ads
+
+Is package ke baad films sabke liye khuli hain. Guest aur free account ko ads dikhte hain, paid account aur
+kids profile ko nahi. Isme ye sab hai: free films, Live TV,
+AdSense code, sahi `ads.txt`, security fixes aur naya admin panel.
+
+**`deploy_vps.sh` ya `git pull` mat chalana.** GitHub ka code live site se purana hai.
+
+Database mein koi change nahi hota. Server ke tickets aur settings (`server/data/`) nahi badalte,
+sirf purane demo help articles ki jagah naye aa jaate hain.
+
+## Lagana
+
+1. `deploy/avod` folder server par copy karo. Apne computer par, project folder se:
+
+   ```powershell
+   scp -r deploy/avod USER@SERVER:~/avod
+   ```
+
+2. Server par login karke ek command chalao:
+
+   ```bash
+   bash ~/avod/apply.sh
+   ```
+
+   Ye pehle poora backup leta hai, phir files lagata hai, build karta hai, nayi private login key
+   banata hai aur site restart karta hai. Build fail ho to purani files khud wapas aa jaati hain.
+
+3. Ant mein `DONE` aana chahiye. Sabko ek baar dobara sign in karna padega. Ye zaroori hai: purani
+   login key GitHub par public thi.
+
+## Check karna
+
+- https://amaarami.com/ads.txt mein `pub-6055906451824124` dikhe
+- Bina login ke ek film aur https://amaarami.com/live par ek channel chale
+- https://amaarami.com/admin khule
+
+## Kisi ko bina ads ka access dena
+
+Admin panel > Ad-free access > "Give ad-free access". Yahin se din badha ya band kar sakte ho.
+
+Online payment abhi nahi juda hai, isliye viewers ko plan kharidne ka button nahi dikhta.
+
+## Wapas purana version
+
+```bash
+bash ~/avod/undo.sh
+```
+
+## Optional
+
+Support ke naye messages email par bhi chahiye to `server/.env` mein `SUPPORT_INBOX=aapka@email` likho
+aur `pm2 restart amaarami-api` chalao. Messages admin panel mein waise bhi dikhte hain.
+
+## AdSense mein, deploy ke baad
+
+1. Sites mein amaarami.com par ads.txt ka status "Authorized" hone do, phir **Request review** dabao.
+2. Privacy & messaging mein Google ka consent message chalu karo (Europe aur UK ke visitors ke liye zaroori).
+3. Auto ads ke page exclusions mein `/login`, `/signup`, `/account`, `/profiles` aur `/watch` jodo.
+   Admin panel aur kids profile par site khud ad code load nahi karti.

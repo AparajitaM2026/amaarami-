@@ -15,7 +15,7 @@ const transporter = nodemailer.createTransport({
 
 export async function sendEmail({ to, subject, html, text }) {
   try {
-    const fromName = process.env.SMTP_FROM_NAME || "BinodanPlus";
+    const fromName = process.env.SMTP_FROM_NAME || "AmaarAmi";
     const fromEmail = process.env.SMTP_FROM_EMAIL || "support@musiqaalnour.com";
 
     const info = await transporter.sendMail({
@@ -101,27 +101,48 @@ export async function sendPasswordResetEmail(email, link) {
   });
 }
 
-export async function sendWelcomeEmail(email, name = "Subscriber") {
+const SITE_URL = (process.env.APP_URL || process.env.FRONTEND_URL || "https://amaarami.com").replace(/\/$/, "");
+
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+const button = (href, label) =>
+  `<p style="margin: 24px 0;"><a href="${href}" style="background: #f5b400; color: #0b0b0f; padding: 12px 24px; text-decoration: none; border-radius: 999px; font-weight: 700; display: inline-block;">${label}</a></p>`;
+
+/** A staff answer to a support ticket. Guests have no account, so this is how they read it. */
+export async function sendSupportReplyEmail(ticket, body) {
+  const inAccount = Boolean(ticket.user_id);
+  const link = inAccount ? `${SITE_URL}/account/support/${ticket.id}` : `${SITE_URL}/help/contact`;
+  const next = inAccount ? "Open the conversation to answer." : "To answer, send us a new message and mention the ticket number.";
+  return sendEmail({
+    to: ticket.contact_email,
+    subject: `Re: ${ticket.subject} [${ticket.ticket_number}]`,
+    text: `${body}\n\n${next} ${link}`,
+    html: authEmailShell(
+      "We answered your message",
+      `<p style="color: #d4d4d8; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(body)}</p>
+       <p style="color: #a1a1aa; line-height: 1.6;">Ticket ${ticket.ticket_number}. ${next}</p>
+       ${button(link, inAccount ? "Open conversation" : "Contact us")}`,
+    ),
+  });
+}
+
+/** Tells the support inbox about a new ticket. Does nothing until SUPPORT_INBOX is set. */
+export async function sendNewTicketEmail(ticket) {
+  const to = process.env.SUPPORT_INBOX;
+  if (!to) return { ok: false };
+  const text = `${ticket.ticket_number} · ${ticket.category}\nFrom: ${ticket.contact_name} <${ticket.contact_email}>\n\n${ticket.messages[0].body}`;
+  return sendEmail({ to, subject: `New support message: ${ticket.subject}`, text, html: `<pre style="white-space: pre-wrap;">${escapeHtml(text)}</pre>` });
+}
+
+export async function sendWelcomeEmail(email) {
   return sendEmail({
     to: email,
-    subject: "Welcome to BinodanPlus! 🎬 Your Streaming Journey Begins",
-    html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #0f1014; color: #fff; border-radius: 8px;">
-        <h1 style="color: #e50914; margin-top: 0;">BinodanPlus</h1>
-        <h2>Welcome, ${name}!</h2>
-        <p style="color: #cbd5e1; line-height: 1.6;">
-          Your account has been created successfully. You now have access to unlimited movies, original series, 24x7 Live TV channels, and Bengali Music Shorts.
-        </p>
-        <div style="margin: 24px 0;">
-          <a href="http://localhost:5174/login" style="background: #e50914; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; display: inline-block;">
-            Start Watching Now
-          </a>
-        </div>
-        <p style="color: #64748b; font-size: 13px; border-top: 1px solid #1e293b; padding-top: 16px;">
-          Need assistance? Reply directly to this email or visit our Help Center.<br/>
-          &copy; 2026 BinodanPlus / OTT Solutions Private Limited.
-        </p>
-      </div>
-    `,
+    subject: "Welcome to AmaarAmi",
+    html: authEmailShell(
+      "Welcome to AmaarAmi",
+      `<p style="color: #a1a1aa; line-height: 1.6;">Your account is ready. Bengali films, series and live TV are free to watch. Your list and the place where you stopped are saved to your profile.</p>
+       ${button(SITE_URL, "Start watching")}`,
+    ),
   });
 }

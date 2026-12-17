@@ -57,6 +57,8 @@ export function BrowseResults({ type }) {
       year={item.year}
       maturity={item.maturity_code}
       imageUrl={item.poster_url}
+      backdropUrl={item.backdrop_url}
+      trailerUrl={item.trailer_url}
       badge={
         item.badges?.rank ? `#${item.badges.rank}` : item.badges?.is_new ? t("common.new") : ""
       }

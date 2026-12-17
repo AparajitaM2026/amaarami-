@@ -1,5 +1,10 @@
 import { prisma } from "../lib/prisma.js";
 import { requireAuth } from "../lib/auth.js";
+import { findOwnProfile } from "../lib/functionAccess.js";
+
+const notFound = (reply) =>
+  reply.status(404).send({ ok: false, error: { code: "not_found", message: "Profile not found." } });
+const publicProfile = ({ pin_hash, ...profile }) => ({ ...profile, pin_set: Boolean(pin_hash) });
 
 export async function profileRoutes(fastify, options) {
   // List profiles for the authenticated user's account
@@ -17,7 +22,7 @@ export async function profileRoutes(fastify, options) {
       orderBy: { is_primary: "desc" },
     });
 
-    return reply.send({ ok: true, data: { items: profiles } });
+    return reply.send({ ok: true, data: { items: profiles.map(publicProfile) } });
   });
 
   // Create new profile
@@ -70,6 +75,7 @@ export async function profileRoutes(fastify, options) {
   fastify.put("/api/v1/profiles/:id", { preHandler: requireAuth }, async (request, reply) => {
     const { id } = request.params;
     const { name, is_kids, avatar_id, ui_language } = request.body || {};
+    if (!(await findOwnProfile(request.user, id))) return notFound(reply);
 
     const profile = await prisma.profile.update({
       where: { id },
@@ -81,12 +87,13 @@ export async function profileRoutes(fastify, options) {
       },
     });
 
-    return reply.send({ ok: true, data: profile });
+    return reply.send({ ok: true, data: publicProfile(profile) });
   });
 
   // Delete / Archive profile
   fastify.delete("/api/v1/profiles/:id", { preHandler: requireAuth }, async (request, reply) => {
     const { id } = request.params;
+    if (!(await findOwnProfile(request.user, id))) return notFound(reply);
 
     await prisma.profile.update({
       where: { id },

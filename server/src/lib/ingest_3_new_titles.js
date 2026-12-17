@@ -37,7 +37,9 @@ async function main() {
   if (fs.existsSync(adminStorePath)) {
     try {
       adminStoreData = JSON.parse(fs.readFileSync(adminStorePath, 'utf8'));
-    } catch (e) {}
+    } catch (e) {
+        // Best effort: carry on without it.
+      }
   }
   if (!adminStoreData.title_credits) adminStoreData.title_credits = {};
   if (!adminStoreData.title_timecodes) adminStoreData.title_timecodes = {};

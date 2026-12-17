@@ -15,8 +15,7 @@ export const homepageAdminService = {
   reorderBanners: (ids) => call("banners_reorder", { ids }),
   deleteBanner: (id) => call("banner_delete", { id }),
 
-  preview: ({ country, profile_type, plan_tier }) =>
-    call("homepage_preview", { country, profile_type, plan_tier }),
+  preview: () => call("homepage_preview"),
 };
 
 export default homepageAdminService;

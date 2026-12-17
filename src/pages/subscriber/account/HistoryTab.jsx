@@ -69,7 +69,7 @@ export function HistoryTab() {
                   {[row.episode_label, row.episode_name].filter(Boolean).join(" · ") || t("history.movie")}
                 </p>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <ProgressBar value={Number(row.percent_watched) / 100} className="h-1 w-32 bg-white/10" />
+                  <ProgressBar value={Number(row.percent_watched)} className="h-1 w-32 bg-white/10" />
                   <span className="text-[12px] text-ink-subtle">
                     {row.is_completed
                       ? t("discovery.watched")

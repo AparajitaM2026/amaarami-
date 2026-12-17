@@ -8,7 +8,7 @@ import { useServiceMutation } from "@/hooks/useServiceMutation";
 import { catalogueService } from "@/services/catalogueService";
 import { t } from "@/i18n";
 
-const EMPTY = { language_code: "en", name: "", tagline: "", synopsis_short: "", synopsis_long: "" };
+const EMPTY = { language_code: "en", name: "", synopsis_short: "", synopsis_long: "" };
 
 /** Per-language names and synopses. The English row is the review requirement. */
 export function LocalizationTab({ title, canEdit }) {
@@ -28,7 +28,6 @@ export function LocalizationTab({ title, canEdit }) {
     setForm({
       language_code: language,
       name: existing?.name ?? "",
-      tagline: existing?.tagline ?? "",
       synopsis_short: existing?.synopsis_short ?? "",
       synopsis_long: existing?.synopsis_long ?? "",
     });
@@ -65,10 +64,6 @@ export function LocalizationTab({ title, canEdit }) {
           <label className="block space-y-1.5">
             <span className="text-[13px] text-ink-muted">{t("catalogue.localization.name")}</span>
             <Input value={form.name} onChange={set("name")} disabled={!canEdit} />
-          </label>
-          <label className="block space-y-1.5">
-            <span className="text-[13px] text-ink-muted">{t("catalogue.localization.tagline")}</span>
-            <Input value={form.tagline} onChange={set("tagline")} disabled={!canEdit} />
           </label>
           <label className="block space-y-1.5 sm:col-span-2">
             <span className="text-[13px] text-ink-muted">

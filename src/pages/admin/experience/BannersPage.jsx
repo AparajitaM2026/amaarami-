@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/DsSkeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Image } from "@/components/ui/image";
 import { useAccess } from "@/hooks/useAccess";
-import { useAdminMarkets } from "@/hooks/useAdminMarkets";
 import { BANNERS_KEY, useBanners } from "@/hooks/useHomepageAdmin";
 import { useServiceMutation } from "@/hooks/useServiceMutation";
 import { homepageAdminService } from "@/services/homepageAdminService";
@@ -28,7 +27,6 @@ function windowLabel(row) {
 /** The hero banners, in rotation order, with their editor. */
 export function BannersPage() {
   const query = useBanners();
-  const marketsQuery = useAdminMarkets();
   const access = useAccess();
   const canEdit = access.can("banners", "edit");
 
@@ -45,7 +43,6 @@ export function BannersPage() {
   });
 
   const banners = query.data?.items ?? [];
-  const markets = (marketsQuery.data?.items ?? []).map((row) => row.code);
 
   const onDragEnd = (result) => {
     if (!result.destination || result.destination.index === result.source.index) return;
@@ -124,19 +121,11 @@ export function BannersPage() {
                       <div className="flex items-start justify-between gap-2 p-3">
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap gap-1">
-                            <Badge>{banner.cta_action}</Badge>
-                            {banner.is_kids_only ? (
-                              <Badge variant="info">{t("homepage.kids_only")}</Badge>
-                            ) : null}
                             {banner.is_active === false ? (
                               <Badge variant="warning">{t("common.off")}</Badge>
                             ) : null}
                           </div>
                           <p className="text-[12px] text-ink-subtle">
-                            {banner.target_markets?.length
-                              ? banner.target_markets.join(", ")
-                              : t("homepage.all_markets")}
-                            {" · "}
                             {windowLabel(banner)}
                           </p>
                         </div>
@@ -176,7 +165,6 @@ export function BannersPage() {
         open={editorOpen}
         onOpenChange={setEditorOpen}
         banner={editing}
-        markets={markets}
       />
 
       <ConfirmDialog

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { brand } from "@/config/brand";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 /** Centered shell for the sign-in, sign-up and password-reset form layouts. */
 export function AuthShell({ title, subtitle, children, footer }) {
@@ -8,9 +9,10 @@ export function AuthShell({ title, subtitle, children, footer }) {
       <header className="page-x flex h-16 items-center">
         <Link
           to="/"
-          className="font-display text-[13px] font-bold uppercase tracking-[0.22em] text-ink"
+          aria-label={brand.app_name}
+          className="group/logo flex shrink-0 items-center gap-2"
         >
-          {brand.wordmark}
+          <BrandLogo className="transition-transform duration-200 group-hover/logo:scale-[1.03]" />
         </Link>
       </header>
 

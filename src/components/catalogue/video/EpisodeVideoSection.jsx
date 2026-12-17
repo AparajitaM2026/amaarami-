@@ -6,7 +6,7 @@ import { AddVideoAssetModal } from "@/components/catalogue/video/AddVideoAssetMo
 import { useOwnerVideoAssets } from "@/hooks/useVideoAssets";
 import { t } from "@/i18n";
 
-/** The episode's own video, its subtitles and audio tracks, inside the episode form. */
+/** The episode's own video, inside the episode form. */
 export function EpisodeVideoSection({ episodeId, canEdit }) {
   const query = useOwnerVideoAssets("episode", episodeId);
   const [adding, setAdding] = useState(false);
@@ -22,12 +22,10 @@ export function EpisodeVideoSection({ episodeId, canEdit }) {
         <h3 className="font-display text-sm font-semibold text-ink">
           {t("catalogue.video.episode_section")}
         </h3>
-        {main ? null : (
-          <Button size="sm" variant="secondary" disabled={!canEdit} onClick={() => setAdding(true)}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {t("catalogue.video.add")}
-          </Button>
-        )}
+        <Button size="sm" variant="secondary" disabled={!canEdit} onClick={() => setAdding(true)}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          {t(main ? "catalogue.video.replace" : "catalogue.video.add")}
+        </Button>
       </div>
       {query.isPending ? (
         <p className="text-[12px] text-ink-subtle">{t("common.loading")}</p>

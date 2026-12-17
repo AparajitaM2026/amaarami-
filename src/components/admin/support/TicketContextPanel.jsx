@@ -10,11 +10,10 @@ const Row = ({ label, value }) => (
   </div>
 );
 
-/** What support needs to know before answering: who, which plan, what failed. */
+/** What support needs to know before answering: who, on which device, what failed. */
 export function TicketContextPanel({ ticket, subscriber }) {
   const context = ticket?.context ?? {};
   const account = subscriber?.account;
-  const subscription = subscriber?.subscription;
   const when = context.last_error_at
     ? formatLocal(context.last_error_at, { dateStyle: "medium", timeStyle: "short" })
     : "";
@@ -42,8 +41,6 @@ export function TicketContextPanel({ ticket, subscriber }) {
             )
           }
         />
-        <Row label={t("adminSupport.detail.plan")} value={context.plan || subscription?.plan_name} />
-        <Row label={t("adminSupport.detail.market")} value={context.market || account?.market_code} />
         <Row label={t("adminSupport.detail.country")} value={context.country || account?.country} />
         <Row
           label={t("adminSupport.detail.device")}

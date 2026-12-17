@@ -22,6 +22,8 @@ export function LoginPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const urlError = params.get("error");
+    if (urlError) setError(urlError);
     const token = params.get("token") || params.get("access_token");
     if (token) {
       setBusy(true);

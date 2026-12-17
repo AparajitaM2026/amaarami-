@@ -1,5 +1,5 @@
 import { prisma } from "../lib/prisma.js";
-import { requireAuth } from "../lib/auth.js";
+import { requireAdmin, requireAuth } from "../lib/auth.js";
 
 export async function plansRoutes(fastify, options) {
   // Public list of active plans and prices
@@ -45,7 +45,7 @@ export async function plansRoutes(fastify, options) {
   });
 
   // Subscribe / Checkout simulation
-  fastify.post("/api/v1/subscriptions/checkout", { preHandler: requireAuth }, async (request, reply) => {
+  fastify.post("/api/v1/subscriptions/checkout", { preHandler: requireAdmin }, async (request, reply) => {
     const { plan_price_id, provider = "simulator" } = request.body || {};
     if (!plan_price_id) {
       return reply.status(400).send({

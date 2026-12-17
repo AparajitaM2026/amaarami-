@@ -8,7 +8,7 @@ const VARIANTS = {
   failed: "danger",
 };
 
-/** Simulated ingest status of a video asset. */
+/** Status of a video asset. */
 export function VideoStatusPill({ status }) {
   const key = String(status ?? "processing");
   return (

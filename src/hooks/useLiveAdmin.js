@@ -27,7 +27,7 @@ export function useLiveChannel(channelId) {
   });
 }
 
-/** Every mutation refreshes the list, the channel and its guide. */
+/** Every mutation refreshes the list, and the channel. */
 export function useLiveMutations() {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: [KEY] });
@@ -45,18 +45,8 @@ export function useLiveMutations() {
     onSuccess: invalidate,
   });
   const testStream = useMutation({ mutationFn: (url) => liveAdminService.testStream(url) });
-  const seedTest = useMutation({ mutationFn: () => liveAdminService.seedTest(), onSuccess: invalidate });
-  const epgUpsert = useMutation({
-    mutationFn: (input) => liveAdminService.epgUpsert(input),
-    onSuccess: invalidate,
-  });
-  const epgDelete = useMutation({
-    mutationFn: (id) => liveAdminService.epgDelete(id),
-    onSuccess: invalidate,
-  });
-  const epgImport = useMutation({ mutationFn: (input) => liveAdminService.epgImport(input), onSuccess: invalidate });
 
-  return { save, activate, suspend, testStream, seedTest, epgUpsert, epgDelete, epgImport };
+  return { save, activate, suspend, testStream };
 }
 
 export default useLiveMutations;

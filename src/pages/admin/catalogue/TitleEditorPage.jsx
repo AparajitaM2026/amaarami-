@@ -9,17 +9,14 @@ import { Modal } from "@/components/ui/DsModal";
 import { Button } from "@/components/ui/DsButton";
 import { hasUnsavedChanges } from "@/lib/unsavedChanges";
 import { ContentStatusPill } from "@/components/catalogue/ContentStatusPill";
-import { availabilityLabel } from "@/components/catalogue/AvailabilityLabel";
 import { DetailsTab } from "@/components/catalogue/editor/DetailsTab";
 import { LocalizationTab } from "@/components/catalogue/editor/LocalizationTab";
 import { GenresTagsTab } from "@/components/catalogue/editor/GenresTagsTab";
 import { CastCrewTab } from "@/components/catalogue/editor/CastCrewTab";
-import { AvailabilityTab } from "@/components/catalogue/editor/AvailabilityTab";
 import { SeasonsTab } from "@/components/catalogue/editor/SeasonsTab";
 import { WorkflowTab } from "@/components/catalogue/editor/WorkflowTab";
 import { ArtworkTab } from "@/components/catalogue/editor/ArtworkTab";
 import { VideoTab } from "@/components/catalogue/video/VideoTab";
-import { RightsTab } from "@/components/catalogue/editor/RightsTab";
 import { useTitle } from "@/hooks/useCatalogueTitles";
 import { useAccess } from "@/hooks/useAccess";
 import { TITLE_MODULE, TITLE_TYPE } from "@/domain/enums";
@@ -71,10 +68,8 @@ export function TitleEditorPage() {
     { value: "genres", label: t("catalogue.tabs.genres") },
     { value: "cast", label: t("catalogue.tabs.cast") },
     ...(isSeries ? [{ value: "seasons", label: t("catalogue.tabs.seasons") }] : []),
-    { value: "availability", label: t("catalogue.tabs.availability") },
     { value: "artwork", label: t("catalogue.tabs.artwork") },
     { value: "video", label: t("catalogue.tabs.video") },
-    { value: "rights", label: t("catalogue.tabs.rights") },
     { value: "workflow", label: t("catalogue.tabs.workflow") },
   ];
 
@@ -90,10 +85,7 @@ export function TitleEditorPage() {
 
       <PageHeader
         title={displayName || t("catalogue.title.untitled")}
-        subtitle={`${isSeries ? t("catalogue.type.series") : t("catalogue.type.movie")} · ${availabilityLabel(
-          title.territory_mode,
-          title.territories,
-        )}`}
+        subtitle={t(isSeries ? "catalogue.type.series" : "catalogue.type.movie")}
         actions={<ContentStatusPill status={title.status} />}
       />
 
@@ -116,17 +108,11 @@ export function TitleEditorPage() {
               <SeasonsTab title={title} canEdit={canEdit} />
             </TabPanel>
           ) : null}
-          <TabPanel value="availability">
-            <AvailabilityTab title={title} canEdit={canEdit} />
-          </TabPanel>
           <TabPanel value="artwork">
             <ArtworkTab title={title} canEdit={canEdit} />
           </TabPanel>
           <TabPanel value="video">
             <VideoTab title={title} canEdit={canEdit} />
-          </TabPanel>
-          <TabPanel value="rights">
-            <RightsTab title={title} canEdit={canEdit} />
           </TabPanel>
           <TabPanel value="workflow">
             <WorkflowTab title={title} />

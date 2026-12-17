@@ -3,33 +3,26 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/DsButton";
 import { Checkbox } from "@/components/ui/DsFields";
 import { Badge } from "@/components/ui/DsBadge";
-import { useGenres, useTags, GENRES_KEY, TAGS_KEY } from "@/hooks/useCatalogueReference";
+import { useGenres, GENRES_KEY } from "@/hooks/useCatalogueReference";
 import { useServiceMutation } from "@/hooks/useServiceMutation";
 import { catalogueService } from "@/services/catalogueService";
 import { t } from "@/i18n";
 
-/** The title's genres (one primary) and tags. */
+/** The title's genres, one of them primary. */
 export function GenresTagsTab({ title, canEdit }) {
   const genres = useGenres();
-  const tags = useTags();
   const [selected, setSelected] = useState([]);
   const [primary, setPrimary] = useState("");
-  const [tagIds, setTagIds] = useState([]);
 
   const saveGenres = useServiceMutation(catalogueService.setGenres, {
     successMessageKey: "catalogue.genres.saved",
     invalidateKeys: [["catalogue", "title", title.id], GENRES_KEY],
-  });
-  const saveTags = useServiceMutation(catalogueService.setTags, {
-    successMessageKey: "catalogue.tags.saved",
-    invalidateKeys: [["catalogue", "title", title.id], TAGS_KEY],
   });
 
   useEffect(() => {
     const links = title.genres ?? [];
     setSelected(links.map((row) => row.genre_id));
     setPrimary(links.find((row) => row.is_primary)?.genre_id ?? "");
-    setTagIds((title.tags ?? []).map((row) => row.tag_id));
   }, [title]);
 
   const toggleGenre = (genreId) => {
@@ -43,13 +36,8 @@ export function GenresTagsTab({ title, canEdit }) {
     });
   };
 
-  const toggleTag = (tagId) =>
-    setTagIds((current) =>
-      current.includes(tagId) ? current.filter((id) => id !== tagId) : [...current, tagId],
-    );
-
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="max-w-2xl">
       <Card className="rounded-card border-line bg-surface p-4">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-display text-sm font-semibold text-ink">{t("catalogue.title.genres")}</h3>
@@ -95,31 +83,6 @@ export function GenresTagsTab({ title, canEdit }) {
                 })),
               })
             }
-          >
-            {t("common.save")}
-          </Button>
-        </div>
-      </Card>
-
-      <Card className="rounded-card border-line bg-surface p-4">
-        <h3 className="mb-3 font-display text-sm font-semibold text-ink">{t("catalogue.title.tags")}</h3>
-        <div className="max-h-72 space-y-2 overflow-y-auto pe-1">
-          {(tags.data?.items ?? []).map((tag) => (
-            <Checkbox
-              key={tag.id}
-              checked={tagIds.includes(tag.id)}
-              onCheckedChange={() => toggleTag(tag.id)}
-              disabled={!canEdit}
-              label={`${tag.name} · ${t(`catalogue.tag_type.${tag.tag_type}`)}`}
-            />
-          ))}
-        </div>
-        <div className="mt-4 flex justify-end">
-          <Button
-            size="sm"
-            loading={saveTags.isPending}
-            disabled={!canEdit}
-            onClick={() => saveTags.mutate({ id: title.id, tag_ids: tagIds })}
           >
             {t("common.save")}
           </Button>

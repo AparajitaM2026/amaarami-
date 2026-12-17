@@ -155,7 +155,17 @@ export const DATA_REQUEST_TYPE = Object.freeze(["access", "correction", "deletio
 export const DATA_REQUEST_STATUS = Object.freeze(["open", "in_progress", "completed", "rejected"]);
 
 /** The legal documents the service publishes. */
-export const LEGAL_DOC_TYPE = Object.freeze(["privacy", "terms", "refund", "grievance", "cookies"]);
+export const LEGAL_DOC_TYPE = Object.freeze([
+  "terms",
+  "billing",
+  "refund",
+  "privacy",
+  "cookies",
+  "advertising",
+  "content",
+  "copyright",
+  "grievance",
+]);
 
 /* ---------------------------------------------------------------------------
  * Catalogue (P08/P09).
@@ -242,21 +252,7 @@ export const LICENCE_WINDOW_STATE = Object.freeze(["active", "upcoming", "expire
  * ------------------------------------------------------------------------- */
 
 /** What fills a homepage row. */
-export const HOMEPAGE_ROW_TYPE = Object.freeze([
-  "curated",
-  "genre",
-  "new",
-  "coming_soon",
-  "trending",
-  "top10",
-  "collection",
-  "continue_watching",
-  "my_list",
-  "because_you_watched",
-  "live_now",
-  "live_channels",
-  "shorts",
-]);
+export const HOMEPAGE_ROW_TYPE = Object.freeze(["curated", "genre", "new", "trending", "top10"]);
 
 /** What the hero banner's button does. */
 export const BANNER_CTA = Object.freeze(["play", "details"]);
@@ -351,11 +347,10 @@ export const REPORT_DAY_RANGES = Object.freeze([7, 30, 90]);
 /** The entities an admin may export. */
 export const EXPORT_ENTITY = Object.freeze([
   "subscribers",
-  "subscriptions",
-  "transactions",
-  "invoices",
   "titles",
   "title_stats",
+  "support_tickets",
+  "data_requests",
 ]);
 
 /** Every error code the data adapter produces. Every layer above reports failures

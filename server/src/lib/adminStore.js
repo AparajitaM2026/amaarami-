@@ -1,8 +1,11 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+import { defaultLegalDocuments } from "../legal/index.js";
+import { CANNED_REPLIES, HELP_ARTICLES, HELP_CATEGORIES, replaceDemoRows } from "./supportContent.js";
 
-const DATA_FILE = path.resolve(process.cwd(), "data", "admin_store.json");
+// ADMIN_STORE_FILE can keep the live data outside the code folder.
+const DATA_FILE = process.env.ADMIN_STORE_FILE || path.resolve(process.cwd(), "data", "admin_store.json");
 
 const DEFAULT_STORE = {
   markets: [
@@ -74,7 +77,7 @@ const DEFAULT_STORE = {
       id: "role_super_admin",
       name: "Super Admin",
       slug: "super_admin",
-      description: "Full operational control across all SVOD subsystems",
+      description: "Full operational control of the platform",
       is_system: true,
       user_count: 1,
       permissions: [
@@ -274,131 +277,10 @@ const DEFAULT_STORE = {
       cta_text: "Get Annual Pass",
     },
   ],
-  content_requests: [
-    {
-      id: "cr_001",
-      title: "Sonar Kella 4K Restored",
-      requested_type: "movie",
-      year: 1974,
-      notes: "Satyajit Ray's iconic Feluda classic in remastered 4K UHD.",
-      votes_count: 48,
-      status: "under_review",
-      linked_title_id: null,
-      created_at: "2026-10-20T10:15:00Z",
-    },
-    {
-      id: "cr_002",
-      title: "Hirak Rajar Deshe",
-      requested_type: "movie",
-      year: 1980,
-      notes: "Please add high quality audio and English subtitles.",
-      votes_count: 36,
-      status: "acquired",
-      linked_title_id: null,
-      created_at: "2026-10-22T14:30:00Z",
-    },
-    {
-      id: "cr_003",
-      title: "Feluda: Gangtokey Gondogol",
-      requested_type: "series",
-      year: 2024,
-      notes: "The latest web-series adaptation with modern cinematic visuals.",
-      votes_count: 29,
-      status: "pending",
-      linked_title_id: null,
-      created_at: "2026-11-01T09:00:00Z",
-    },
-  ],
-  canned_replies: [
-    {
-      id: "cr_greet",
-      shortcut: "hello",
-      title: "Friendly Greeting",
-      body: "Hello {{subscriber_name}},\n\nThank you for reaching out to AmarAmi Customer Support! I would be delighted to assist you today.",
-      category: "general",
-      is_active: true,
-    },
-    {
-      id: "cr_troubleshoot",
-      shortcut: "buffer",
-      title: "Streaming & Buffering Troubleshooting",
-      body: "Hello {{subscriber_name}},\n\nIf you are experiencing buffering or video playback interruption, please try the following steps:\n1. Restart your browser or app\n2. Clear browser cache and cookies\n3. Verify that your connection is at least 15 Mbps for Full HD or 25 Mbps for 4K UHD\n4. Disable any VPN or proxy services\n\nPlease let us know if the issue persists!",
-      category: "playback",
-      is_active: true,
-    },
-    {
-      id: "cr_refund",
-      shortcut: "refund",
-      title: "Refund Policy Explanation",
-      body: "Hello {{subscriber_name}},\n\nWe have reviewed your request. Per our refund policy, transactions within 7 days with minimal streaming consumption qualify for a full reversal. Our finance team will process this to your original payment method in 3–5 business days.",
-      category: "billing",
-      is_active: true,
-    },
-  ],
-  help_categories: [
-    {
-      id: "hc_getting_started",
-      slug: "getting-started",
-      name: "Getting Started",
-      description: "Creating accounts, logging in, and setting up profiles",
-      sort_order: 1,
-      is_published: true,
-    },
-    {
-      id: "hc_billing",
-      slug: "billing-and-subscriptions",
-      name: "Billing & Subscriptions",
-      description: "Plans, payments, coupons, invoices and refunds",
-      sort_order: 2,
-      is_published: true,
-    },
-    {
-      id: "hc_streaming",
-      slug: "watching-and-devices",
-      name: "Watching & Devices",
-      description: "Supported devices, video quality, audio and subtitles",
-      sort_order: 3,
-      is_published: true,
-    },
-  ],
-  help_articles: [
-    {
-      id: "ha_devices",
-      category_id: "hc_streaming",
-      slug: "supported-devices",
-      title: "Supported Devices and Smart TVs",
-      summary: "Overview of all web browsers, phones, tablets and Smart TVs supported by AmarAmi.",
-      body: "AmarAmi supports streaming across modern web browsers (Chrome, Edge, Firefox, Safari), Android & iOS mobile devices, Android TV, Google TV, Apple TV, Amazon Fire TV Stick, Samsung Tizen OS, and LG webOS Smart TVs.",
-      keywords: ["smart tv", "samsung", "lg", "android tv", "devices", "chromecast"],
-      helpful_votes: 124,
-      is_published: true,
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: "ha_billing",
-      category_id: "hc_billing",
-      slug: "manage-subscription",
-      title: "How to manage, cancel or change your plan",
-      summary: "Step-by-step instructions for upgrading or cancelling your subscription.",
-      body: "You can change or cancel your subscription anytime by navigating to Account > Subscription. Your access remains active until the end of your current billing period.",
-      keywords: ["cancel", "upgrade", "billing", "renew", "change plan"],
-      helpful_votes: 89,
-      is_published: true,
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: "ha_audio_subs",
-      category_id: "hc_streaming",
-      slug: "switch-audio-and-subtitles",
-      title: "Changing audio languages and subtitles",
-      summary: "How to toggle Bengali, Hindi, and English audio or subtitle tracks in the player.",
-      body: "While watching any movie or episode, click the Subtitles & Audio icon in the bottom player bar to switch tracks instantly without pausing playback.",
-      keywords: ["subtitles", "audio", "bengali", "english", "captions"],
-      helpful_votes: 62,
-      is_published: true,
-      updated_at: new Date().toISOString(),
-    },
-  ],
+  content_requests: [],
+  canned_replies: CANNED_REPLIES,
+  help_categories: HELP_CATEGORIES,
+  help_articles: HELP_ARTICLES,
   notification_templates: [
     {
       id: "nt_welcome",
@@ -447,41 +329,7 @@ const DEFAULT_STORE = {
       failed_count: 0,
     },
   ],
-  legal_documents: [
-    {
-      id: "leg_tos",
-      doc_type: "terms_of_service",
-      market: "IN",
-      language_code: "en",
-      version: "2.1",
-      title: "Terms of Service",
-      body: "Welcome to AmarAmi. By accessing or using our streaming service, you agree to be bound by these Terms of Service. All content provided is protected by international copyright laws and is licensed solely for personal, non-commercial viewing.",
-      published_at: "2026-01-01T00:00:00Z",
-      is_published: true,
-    },
-    {
-      id: "leg_privacy",
-      doc_type: "privacy_policy",
-      market: "IN",
-      language_code: "en",
-      version: "2.0",
-      title: "Privacy Policy",
-      body: "At AmarAmi, we take your privacy seriously. We collect minimal telemetry required to provide smooth video playback, personalized watchlists, and secure subscription billing. We never sell your personal data to third parties.",
-      published_at: "2026-01-01T00:00:00Z",
-      is_published: true,
-    },
-    {
-      id: "leg_refund",
-      doc_type: "refund_policy",
-      market: "IN",
-      language_code: "en",
-      version: "1.1",
-      title: "Refund and Cancellation Policy",
-      body: "Subscriptions can be cancelled anytime with immediate effect or at billing cycle completion. Refund requests submitted within 7 days of initial charge are eligible for review.",
-      published_at: "2026-01-01T00:00:00Z",
-      is_published: true,
-    },
-  ],
+  legal_documents: defaultLegalDocuments(),
   avatars: [
     {
       id: "av_film",
@@ -524,67 +372,22 @@ const DEFAULT_STORE = {
       is_active: true,
     },
   ],
-  data_requests: [
-    {
-      id: "dr_001",
-      account_id: "acc_demo",
-      user_email: "himanshikalra2004@gmail.com",
-      request_type: "access",
-      details: "Request copy of all watch history and billing invoices.",
-      status: "completed",
-      handled_by: "Super Admin",
-      note: "Export generated and delivered via secure email.",
-      created_at: "2026-11-05T09:00:00Z",
-      completed_at: "2026-11-06T11:00:00Z",
-    },
-  ],
+  data_requests: [],
   dev_mailbox: [],
-  integration_events: [
-    {
-      id: "evt_001",
-      provider: "razorpay",
-      event_type: "payment.captured",
-      capability: "billing",
-      external_id: "pay_Q1w2E3r4T5y6",
-      processing_status: "processed",
-      payload: { id: "pay_Q1w2E3r4T5y6", amount: 19900, currency: "INR", status: "captured" },
-      created_at: "2026-11-13T10:00:00Z",
-    },
-    {
-      id: "evt_002",
-      provider: "cloudflare_r2",
-      event_type: "stream.ready",
-      capability: "video_encoding",
-      external_id: "enc_998877",
-      processing_status: "processed",
-      payload: { asset_id: "va_feluda_ep1", status: "ready", duration: 3240 },
-      created_at: "2026-11-14T08:15:00Z",
-    },
-  ],
+  integration_events: [],
   audit_log: [
     {
       id: "aud_init",
       actor_email: "admin@AmarAmi.com",
       action: "system.bootstrap",
       module: "system",
-      details: "Initialized AmarAmi SVOD enterprise platform",
+      details: "Initialized AmaarAmi platform",
       ip_address: "127.0.0.1",
       created_at: new Date().toISOString(),
     },
   ],
   account_notes: {},
-  active_streams: [
-    {
-      id: "stream_001",
-      account_id: "default",
-      profile_name: "Default Profile",
-      device_name: "Chrome Windows PC",
-      title_name: "Feluda: Episode 1",
-      country: "IN",
-      started_at: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-      last_heartbeat_at: new Date().toISOString(),
-    },
-  ],
+  active_streams: [],
 };
 
 class AdminStore {
@@ -604,12 +407,16 @@ class AdminStore {
             this.data[key] = value;
           }
         }
+        if (replaceDemoRows(this.data)) this.save();
       } else {
         this.data = JSON.parse(JSON.stringify(DEFAULT_STORE));
         this.save();
       }
     } catch (err) {
-      console.error("[AdminStore] Error reading admin data file, resetting to defaults:", err);
+      // Keep the unreadable file: it may still hold tickets and settings.
+      const aside = `${DATA_FILE}.broken-${Date.now()}`;
+      fs.renameSync(DATA_FILE, aside);
+      console.error(`[AdminStore] The data file could not be read. Kept it as ${aside}, starting from defaults:`, err);
       this.data = JSON.parse(JSON.stringify(DEFAULT_STORE));
       this.save();
     }
@@ -618,7 +425,9 @@ class AdminStore {
   save() {
     try {
       fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.data, null, 2), "utf8");
+      // Write beside the file, then swap: a crash never leaves half a file.
+      fs.writeFileSync(`${DATA_FILE}.tmp`, JSON.stringify(this.data, null, 2), "utf8");
+      fs.renameSync(`${DATA_FILE}.tmp`, DATA_FILE);
     } catch (err) {
       console.error("[AdminStore] Failed to save admin data file:", err);
     }

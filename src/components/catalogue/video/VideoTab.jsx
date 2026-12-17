@@ -6,9 +6,10 @@ import { Skeleton } from "@/components/ui/DsSkeleton";
 import { VideoAssetCard } from "@/components/catalogue/video/VideoAssetCard";
 import { AddVideoAssetModal } from "@/components/catalogue/video/AddVideoAssetModal";
 import { useOwnerVideoAssets } from "@/hooks/useVideoAssets";
+import { TITLE_TYPE } from "@/domain/enums";
 import { t } from "@/i18n";
 
-/** The Video tab: one main asset plus optional trailers and extras. */
+/** The Video tab: the main video and the trailer. */
 export function VideoTab({ title, canEdit }) {
   const query = useOwnerVideoAssets("title", title.id);
   const [adding, setAdding] = useState(null);
@@ -29,10 +30,10 @@ export function VideoTab({ title, canEdit }) {
       <section>
         <div className="mb-2 flex items-center justify-between gap-2">
           <h3 className="font-display text-sm font-semibold text-ink">{t("catalogue.video.main")}</h3>
-          {main ? null : (
+          {title.type === TITLE_TYPE[1] ? null : (
             <Button size="sm" disabled={!canEdit} onClick={() => setAdding("main")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              {t("catalogue.video.add")}
+              {t(main ? "catalogue.video.replace" : "catalogue.video.add")}
             </Button>
           )}
         </div>
@@ -41,7 +42,7 @@ export function VideoTab({ title, canEdit }) {
         ) : (
           <p className="flex items-center gap-2 rounded-card border border-dashed border-line px-4 py-6 text-[13px] text-ink-subtle">
             <Video className="h-4 w-4" aria-hidden="true" />
-            {t("catalogue.video.none")}
+            {t(title.type === TITLE_TYPE[1] ? "catalogue.video.series_main" : "catalogue.video.none")}
           </p>
         )}
       </section>
@@ -51,7 +52,7 @@ export function VideoTab({ title, canEdit }) {
           <h3 className="font-display text-sm font-semibold text-ink">{t("catalogue.video.others")}</h3>
           <Button size="sm" variant="secondary" disabled={!canEdit} onClick={() => setAdding("trailer")}>
             <Plus className="h-4 w-4" aria-hidden="true" />
-            {t("catalogue.video.add_other")}
+            {t(others.length ? "catalogue.video.replace" : "catalogue.video.add_other")}
           </Button>
         </div>
         {others.length === 0 ? (

@@ -210,6 +210,7 @@ export function LanguageProvider({ children }) {
     async (code) => {
       chosenByUser.current = true;
       const next = apply(code, { persist: true });
+      queryClient.invalidateQueries({ queryKey: ["catalog"] });
       router.invalidate();
       try {
         if (activeProfile?.id) {

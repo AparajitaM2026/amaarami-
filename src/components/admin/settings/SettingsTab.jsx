@@ -7,8 +7,6 @@ import { QueryState } from "@/components/ui/QueryState";
 import { SettingFormModal } from "@/components/admin/settings/SettingFormModal";
 import { useAccess } from "@/hooks/useAccess";
 import { useAdminSettings } from "@/hooks/useAdminSettings";
-import { useServiceMutation } from "@/hooks/useServiceMutation";
-import { settingsService } from "@/services/settingsService";
 import { formatLocal } from "@/domain/dates";
 import { t } from "@/i18n";
 
@@ -26,15 +24,6 @@ export function SettingsTab() {
   const access = useAccess();
   const canEdit = access.can("settings", "edit");
   const [editing, setEditing] = useState(null);
-
-  const seed = useServiceMutation(settingsService.seedDefaults, {
-    successMessageKey: "admin.settings_page.defaults_loaded",
-    invalidateKeys: [
-      ["admin", "settings"],
-      ["settings", "public"],
-      ["system", "health"],
-    ],
-  });
 
   const columns = [
     {
@@ -94,11 +83,6 @@ export function SettingsTab() {
   return (
     <div>
       <div className="mb-4 flex justify-end gap-2">
-        {access.can("settings", "create") ? (
-          <Button size="sm" variant="secondary" loading={seed.isPending} onClick={() => seed.mutate()}>
-            {t("admin.settings_page.load_defaults")}
-          </Button>
-        ) : null}
         {canEdit ? (
           <Button size="sm" onClick={() => setEditing({})}>
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -114,11 +98,6 @@ export function SettingsTab() {
           icon: Settings2,
           title: t("admin.settings_page.empty_title"),
           message: t("admin.settings_page.empty_message"),
-          action: access.can("settings", "create") ? (
-            <Button size="sm" loading={seed.isPending} onClick={() => seed.mutate()}>
-              {t("admin.settings_page.load_defaults")}
-            </Button>
-          ) : null,
         }}
       >
         {(data) => <DataTable columns={columns} rows={data.items} />}

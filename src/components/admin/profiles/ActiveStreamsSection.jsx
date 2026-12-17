@@ -28,9 +28,7 @@ export function ActiveStreamsSection({ accountId }) {
 
   const columns = [
     { key: "profile_name", header: t("admin.profiles_devices_page.profiles"), render: (row) => row.profile_name || "—" },
-    { key: "device_name", header: t("admin.profiles_devices_page.device"), render: (row) => row.device_name || "—" },
     { key: "title_name", header: t("catalogue.video.error_title_col"), render: (row) => row.title_name || "—" },
-    { key: "country", header: t("admin.profiles_devices_page.country"), render: (row) => row.country || "—" },
     {
       key: "started_at",
       header: t("admin.profiles_devices_page.started"),

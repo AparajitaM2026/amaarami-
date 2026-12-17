@@ -6,11 +6,9 @@ import { Button } from "@/components/ui/DsButton";
 import { DataTable } from "@/components/ui/DataTable";
 import { QueryState } from "@/components/ui/QueryState";
 import { ContentStatusPill } from "@/components/catalogue/ContentStatusPill";
-import { AvailabilityLabel } from "@/components/catalogue/AvailabilityLabel";
 import { TitleFilters } from "@/components/catalogue/titles/TitleFilters";
 import { TitleBulkActions } from "@/components/catalogue/titles/TitleBulkActions";
 import { NewTitleModal } from "@/components/catalogue/titles/NewTitleModal";
-import { SampleDataActions } from "@/components/catalogue/samples/SampleDataActions";
 import { useTitles } from "@/hooks/useCatalogueTitles";
 import { useAccess } from "@/hooks/useAccess";
 import { TITLE_MODULE, TITLE_TYPE } from "@/domain/enums";
@@ -24,7 +22,6 @@ const EMPTY_FILTERS = {
   genre_id: "",
   language: "",
   year: "",
-  available_in_country: "",
 };
 
 /** One title type's table. Used for both movies and series. */
@@ -90,11 +87,6 @@ export function TitlesPage({ type }) {
           <span className="text-ink-subtle">—</span>
         ),
     },
-    {
-      key: "availability",
-      header: t("catalogue.title.availability"),
-      render: (row) => <AvailabilityLabel mode={row.territory_mode} territories={row.territories} />,
-    },
     ...(isSeries
       ? [
           {
@@ -141,7 +133,6 @@ export function TitlesPage({ type }) {
       />
 
       <div className="mt-6 space-y-4">
-        <SampleDataActions />
         <TitleFilters
           filters={filters}
           onChange={(next) => {

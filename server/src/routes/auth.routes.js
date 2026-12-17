@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
+import { metaOf } from "../lib/storeMeta.js";
+import { FREE_ACCESS } from "../lib/access.js";
 import { generateToken, requireAdmin, requireAuth } from "../lib/auth.js";
 import {
   sendPasswordResetEmail,
@@ -53,6 +55,9 @@ function publicUser(user) {
     status: user.status,
     country: user.country,
     account_id: user.account_id,
+    full_name: metaOf("user_meta", user.id).full_name || "",
+    phone: user.phone || "",
+    preferred_language: user.preferred_language,
   };
 }
 
@@ -171,13 +176,7 @@ export async function authRoutes(fastify, options) {
       : null;
 
     const resData = {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      user_type: user.user_type,
-      status: user.status,
-      country: user.country,
-      account_id: user.account_id,
+      ...publicUser(user),
       profiles,
       subscription: activeSubscription,
     };
@@ -258,15 +257,17 @@ export async function authRoutes(fastify, options) {
           avatar_url: picture || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200",
           is_kids: false,
           is_primary: true,
-          maturity_rating_id: "u_a_16",
+          maturity_rating_id: null,
         },
       });
 
       // Grant complimentary trial subscription so user can browse immediately
-      const defaultPrice = await prisma.planPrice.findFirst({
-        where: { is_active: true },
-        orderBy: { price_amount: "desc" },
-      });
+      const defaultPrice = FREE_ACCESS
+        ? null
+        : await prisma.planPrice.findFirst({
+            where: { is_active: true },
+            orderBy: { price_amount: "desc" },
+          });
       if (defaultPrice) {
         const now = new Date();
         const periodEnd = new Date(now);
@@ -306,7 +307,7 @@ export async function authRoutes(fastify, options) {
       throw err;
     }
 
-    await prisma.user.update({ where: { id: user.id }, data: { last_login_at: new Date() } });
+    prisma.user.update({ where: { id: user.id }, data: { last_login_at: new Date() } }).catch(() => {});
 
     const token = generateToken(user);
     const profiles = user.account?.profiles || [];

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Input, Select, Switch } from "@/components/ui/DsFields";
+import { Input, Select } from "@/components/ui/DsFields";
 import { Button } from "@/components/ui/DsButton";
 import { useLanguages, GENRES_KEY } from "@/hooks/useCatalogueReference";
 import { useMaturityRatings } from "@/hooks/useMaturityRatings";
@@ -29,10 +29,6 @@ export function DetailsTab({ title, canEdit }) {
       runtime_min: title.runtime_min ?? "",
       maturity_rating_id: title.maturity_rating_id ?? "",
       original_language_code: title.original_language_code ?? "",
-      is_original: title.is_original === true,
-      intro_start_sec: title.intro_start_sec ?? "",
-      intro_end_sec: title.intro_end_sec ?? "",
-      credits_start_sec: title.credits_start_sec ?? "",
       publish_at: toLocalInputValue(title.publish_at),
       unpublish_at: toLocalInputValue(title.unpublish_at),
     });
@@ -50,11 +46,6 @@ export function DetailsTab({ title, canEdit }) {
       runtime_min: form.runtime_min ? Number(form.runtime_min) : undefined,
       maturity_rating_id: form.maturity_rating_id,
       original_language_code: form.original_language_code,
-      is_original: form.is_original,
-      intro_start_sec: form.intro_start_sec === "" ? undefined : Number(form.intro_start_sec),
-      intro_end_sec: form.intro_end_sec === "" ? undefined : Number(form.intro_end_sec),
-      credits_start_sec:
-        form.credits_start_sec === "" ? undefined : Number(form.credits_start_sec),
       publish_at: form.publish_at ? toIso(form.publish_at) : "",
       unpublish_at: form.unpublish_at ? toIso(form.unpublish_at) : "",
     });
@@ -116,29 +107,6 @@ export function DetailsTab({ title, canEdit }) {
             placeholder={t("catalogue.title.language_choose")}
             disabled={!canEdit}
           />
-        </label>
-        <div className="flex items-end">
-          <Switch
-            checked={form.is_original === true}
-            onCheckedChange={(checked) => setForm((current) => ({ ...current, is_original: checked }))}
-            label={t("catalogue.title.is_original")}
-            disabled={!canEdit}
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="block space-y-1.5">
-          <span className="text-[13px] text-ink-muted">{t("catalogue.title.intro_start")}</span>
-          <Input value={form.intro_start_sec ?? ""} onChange={set("intro_start_sec")} disabled={!canEdit} inputMode="numeric" />
-        </label>
-        <label className="block space-y-1.5">
-          <span className="text-[13px] text-ink-muted">{t("catalogue.title.intro_end")}</span>
-          <Input value={form.intro_end_sec ?? ""} onChange={set("intro_end_sec")} disabled={!canEdit} inputMode="numeric" />
-        </label>
-        <label className="block space-y-1.5">
-          <span className="text-[13px] text-ink-muted">{t("catalogue.title.credits_start")}</span>
-          <Input value={form.credits_start_sec ?? ""} onChange={set("credits_start_sec")} disabled={!canEdit} inputMode="numeric" />
         </label>
       </div>
 

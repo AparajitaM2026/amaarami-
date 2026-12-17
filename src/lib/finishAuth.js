@@ -14,17 +14,20 @@ export const AFTER_AUTH = "/profiles";
  */
 export async function finishAuth(returnTo) {
   const destination = returnTo && returnTo !== "/" ? returnTo : AFTER_AUTH;
-  // A sign-in starts a new browser session: a device revoked before this moment
-  // ends its old sessions, not this one.
   resetDeviceSession();
   try {
-    await accountService.bootstrap({ consents: readPendingSignup()?.consents });
+    await Promise.race([
+      Promise.allSettled([
+        accountService.bootstrap({ consents: readPendingSignup()?.consents }),
+        deviceService.registerCurrent({
+          device_key: getDeviceKey(),
+          ...describeDevice(),
+          session_started_at: getDeviceSession().started_at,
+        }),
+      ]),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
     clearPendingSignup();
-    await deviceService.registerCurrent({
-      device_key: getDeviceKey(),
-      ...describeDevice(),
-      session_started_at: getDeviceSession().started_at,
-    });
   } catch {
     // The next page load bootstraps again.
   }

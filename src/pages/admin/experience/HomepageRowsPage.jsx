@@ -11,8 +11,6 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Skeleton } from "@/components/ui/DsSkeleton";
 import { useAccess } from "@/hooks/useAccess";
-import { useAdminMarkets } from "@/hooks/useAdminMarkets";
-import { useCollections } from "@/hooks/useCollections";
 import { HOMEPAGE_ROWS_KEY, useHomepageRows } from "@/hooks/useHomepageAdmin";
 import { useServiceMutation } from "@/hooks/useServiceMutation";
 import { catalogueService } from "@/services/catalogueService";
@@ -26,8 +24,6 @@ export function HomepageRowsPage() {
     queryKey: ["catalogue", "genres"],
     queryFn: () => catalogueService.listGenres(),
   });
-  const collectionsQuery = useCollections();
-  const marketsQuery = useAdminMarkets();
   const access = useAccess();
 
   const canEdit = access.can("homepage_rows", "edit");
@@ -48,7 +44,6 @@ export function HomepageRowsPage() {
   });
 
   const rows = query.data?.items ?? [];
-  const markets = (marketsQuery.data?.items ?? []).map((row) => row.code);
 
   const onDragEnd = (result) => {
     if (!result.destination || result.destination.index === result.source.index) return;
@@ -64,9 +59,6 @@ export function HomepageRowsPage() {
       name: row.name,
       row_type: row.row_type,
       source_ref_id: row.source_ref_id ?? "",
-      sort_order: row.sort_order,
-      target_markets: row.target_markets ?? [],
-      is_kids_row: Boolean(row.is_kids_row),
       max_items: row.max_items ?? 20,
       active_from: row.active_from ?? null,
       active_to: row.active_to ?? null,
@@ -141,8 +133,6 @@ export function HomepageRowsPage() {
         onOpenChange={setEditorOpen}
         row={editing}
         genres={genresQuery.data?.items ?? []}
-        collections={collectionsQuery.data?.items ?? []}
-        markets={markets}
       />
 
       <ConfirmDialog

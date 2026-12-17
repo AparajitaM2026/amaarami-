@@ -1,11 +1,149 @@
 import crypto from "crypto";
+import bcrypt from "bcryptjs";
+import { FREE_ACCESS } from "../lib/access.js";
 import { prisma } from "../lib/prisma.js";
+import { RATINGS } from "../lib/maturity.js";
 import { adminStore } from "../lib/adminStore.js";
+import { saveMeta } from "../lib/storeMeta.js";
+import { isAuthorizedSuperAdmin, isSuperAdminEmail } from "../lib/auth.js";
+
+const ADMIN_ONLY_FUNCTIONS = new Set([
+  "admin_users_list",
+  "admin_user_setSuperAdmin",
+  "artwork_create",
+  "artwork_setPrimary",
+  "artwork_delete",
+  "market_upsert",
+  "taxRule_upsert",
+  "roles_list",
+  "role_get",
+  "role_create",
+  "role_update",
+  "role_delete",
+  "staff_list",
+  "staff_assignRoles",
+  "staff_setStatus",
+  "subscriber_action",
+  "accountNote_add",
+  "coupons_list",
+  "coupon_upsert",
+  "coupon_deactivate",
+  "coupons_bulkGenerate",
+  "coupon_redemptions",
+  "campaigns_list",
+  "campaign_upsert",
+  "campaign_changeStatus",
+  "refund_approve",
+  "refund_reject",
+  "export_create",
+  "support_cannedReplies",
+  "contentRequests_admin",
+  "help_admin",
+  "notificationTemplates",
+  "broadcasts",
+  "featureFlags_list",
+  "featureFlag_upsert",
+  "providerConfig_update",
+  "devMailbox_list",
+  "integration_listEvents",
+  "integration_replayEvent",
+  "simulator_emitTestEvent",
+  "audit_list",
+  "i18n_admin",
+  "i18n_generateDrafts",
+  "devViewAs_set",
+  "subscription_devAction",
+  "system_seedDefaults",
+  "billing_seedDefaults",
+  "authz_bootstrap",
+]);
+
+/** Billing help only makes sense while plans are sold. */
+const publicHelpCategories = () =>
+  (adminStore.get("help_categories") || []).filter(
+    (row) => row.is_published !== false && !(FREE_ACCESS && /billing/i.test(row.slug)),
+  );
+const publicHelpArticles = () => {
+  const open = new Set(publicHelpCategories().map((row) => row.id));
+  return (adminStore.get("help_articles") || []).filter((row) => row.is_published && open.has(row.category_id));
+};
+
+/** Wrong PIN tries per profile: five in a row lock it for 15 minutes. */
+const pinAttempts = new Map();
 
 export async function handleAdminFeatureInvoke(functionName, payload, request, reply) {
-  const actorEmail = request?.user?.email || "admin@binodanplus.com";
+  const requiresSuperAdmin =
+    functionName.startsWith("admin_") || ADMIN_ONLY_FUNCTIONS.has(functionName);
+  if (requiresSuperAdmin && !(await isAuthorizedSuperAdmin(request?.user))) {
+    return reply.status(403).send({
+      ok: false,
+      error: { code: "forbidden", message: "Super admin access required." },
+    });
+  }
+  const actorEmail = request?.user?.email || "system@amaarami.com";
 
   switch (functionName) {
+    case "admin_users_list": {
+      const search = String(payload?.search || "").trim().toLowerCase();
+      const users = await prisma.user.findMany({
+        orderBy: { created_at: "desc" },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          user_type: true,
+          status: true,
+          country: true,
+          last_login_at: true,
+          created_at: true,
+        },
+      });
+      const items = users
+        .filter((u) => !search || u.email.toLowerCase().includes(search))
+        .map((u) => {
+          const isPrimary = isSuperAdminEmail(u.email);
+          const isSuperAdmin =
+            isPrimary || (u.status === "active" && u.role === "admin" && u.user_type === "staff");
+          return {
+            ...u,
+            is_primary_super_admin: isPrimary,
+            is_super_admin: isSuperAdmin,
+          };
+        });
+      return reply.send({ ok: true, data: { items, total: items.length } });
+    }
+
+    case "admin_user_setSuperAdmin": {
+      const { user_id, make_super_admin } = payload || {};
+      if (!user_id) {
+        return reply.status(400).send({ ok: false, error: { message: "user_id is required" } });
+      }
+      const target = await prisma.user.findUnique({ where: { id: user_id } });
+      if (!target) {
+        return reply.status(404).send({ ok: false, error: { message: "User not found" } });
+      }
+      if (isSuperAdminEmail(target.email) && !make_super_admin) {
+        return reply.status(400).send({
+          ok: false,
+          error: { message: "Primary super admin cannot be demoted." },
+        });
+      }
+      const updated = await prisma.user.update({
+        where: { id: user_id },
+        data: {
+          role: make_super_admin ? "admin" : "subscriber",
+          user_type: make_super_admin ? "staff" : "subscriber",
+        },
+        select: { id: true, email: true, role: true, user_type: true, status: true },
+      });
+      adminStore.addAudit(
+        actorEmail,
+        make_super_admin ? "users.make_super_admin" : "users.remove_super_admin",
+        "users",
+        { target_email: target.email },
+      );
+      return reply.send({ ok: true, data: updated });
+    }
     /* ==========================================
      * 0. ARTWORK & POSTERS / HERO BANNERS
      * ========================================== */
@@ -179,18 +317,7 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
     }
 
     case "ratings_list": {
-      return reply.send({
-        ok: true,
-        data: {
-          items: [
-            { id: "all", name: "All Ages", code: "U", min_age: 0, description: "Suitable for all audiences" },
-            { id: "7_plus", name: "7+", code: "U/A 7+", min_age: 7, description: "Mild fantasy or comedic violence" },
-            { id: "13_plus", name: "13+", code: "U/A 13+", min_age: 13, description: "Mature themes and action" },
-            { id: "16_plus", name: "16+", code: "U/A 16+", min_age: 16, description: "Strong language and intense drama" },
-            { id: "18_plus", name: "18+", code: "A", min_age: 18, description: "Restricted strictly to adult viewers" },
-          ],
-        },
-      });
+      return reply.send({ ok: true, data: { items: RATINGS, total: RATINGS.length } });
     }
 
     /* ==========================================
@@ -306,142 +433,6 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
     /* ==========================================
      * 3. SUBSCRIBERS, PROFILES & DEVICES
      * ========================================== */
-    case "subscriber_action": {
-      const { account_id, action, reason } = payload;
-      if (action === "suspend") {
-        await prisma.account.update({ where: { id: account_id }, data: { status: "suspended" } }).catch(() => null);
-      } else if (action === "unsuspend" || action === "resume") {
-        await prisma.account.update({ where: { id: account_id }, data: { status: "active" } }).catch(() => null);
-      }
-      adminStore.addAudit(actorEmail, `subscriber.${action}`, "subscribers", { account_id, reason });
-      return reply.send({
-        ok: true,
-        data: { account_id, action, status: action === "suspend" ? "suspended" : "active", message: `Action ${action} completed successfully.` },
-      });
-    }
-
-    case "accountNote_add": {
-      const { account_id, body } = payload;
-      const notes = { ...(adminStore.get("account_notes") || {}) };
-      if (!notes[account_id]) notes[account_id] = [];
-      const note = {
-        id: `note_${crypto.randomUUID().slice(0, 6)}`,
-        account_id,
-        body,
-        author: actorEmail,
-        created_at: new Date().toISOString(),
-      };
-      notes[account_id].unshift(note);
-      adminStore.set("account_notes", notes);
-      adminStore.addAudit(actorEmail, "subscriber.add_note", "subscribers", { account_id, body });
-      return reply.send({ ok: true, data: note });
-    }
-
-    case "admin_accountLookup": {
-      const email = String(payload.email || "").trim().toLowerCase();
-      const user = await prisma.user.findFirst({
-        where: { email },
-        include: {
-          account: {
-            include: {
-              profiles: true,
-              subscriptions: { include: { plan_price: { include: { plan: true } } } },
-            },
-          },
-        },
-      });
-
-      if (!user) {
-        return reply.status(404).send({ ok: false, error: { code: "not_found", message: `No subscriber account found for ${email}` } });
-      }
-
-      const activeStreams = (adminStore.get("active_streams") || []).filter(
-        (s) => s.account_id === user.account_id || s.account_id === "default"
-      );
-
-      return reply.send({
-        ok: true,
-        data: {
-          user: { id: user.id, email: user.email, status: user.status, created_at: user.created_at },
-          account: user.account,
-          profiles: user.account?.profiles || [],
-          devices: [
-            { id: "dev_01", device_name: "Web Browser (Chrome)", device_type: "browser", status: "active", last_seen_at: new Date().toISOString() },
-            { id: "dev_02", device_name: "Android Phone", device_type: "mobile", status: "active", last_seen_at: new Date().toISOString() },
-          ],
-          subscriptions: user.account?.subscriptions || [],
-          active_streams: activeStreams,
-        },
-      });
-    }
-
-    case "admin_streams_list": {
-      const items = adminStore.get("active_streams") || [];
-      return reply.send({ ok: true, data: { items, total: items.length } });
-    }
-
-    case "admin_stream_end": {
-      const { session_id } = payload;
-      let streams = adminStore.get("active_streams") || [];
-      streams = streams.filter((s) => s.id !== session_id);
-      adminStore.set("active_streams", streams);
-      adminStore.addAudit(actorEmail, "stream.end", "profiles_devices", { session_id });
-      return reply.send({ ok: true, data: { session_id, ended: true } });
-    }
-
-    case "admin_avatars_list":
-    case "avatars_list": {
-      const kidsOnly = Boolean(payload.kids_only);
-      let items = adminStore.get("avatars") || [];
-      if (kidsOnly) items = items.filter((a) => a.is_kids);
-      return reply.send({ ok: true, data: { items, total: items.length } });
-    }
-
-    case "admin_avatar_upsert": {
-      const avatars = [...(adminStore.get("avatars") || [])];
-      let item = payload.id ? avatars.find((a) => a.id === payload.id) : null;
-      if (item) {
-        Object.assign(item, payload);
-      } else {
-        item = {
-          id: `av_${crypto.randomUUID().slice(0, 6)}`,
-          name: payload.name || "Custom Avatar",
-          url: payload.url,
-          category: payload.category || "custom",
-          is_kids: Boolean(payload.is_kids),
-          is_active: payload.is_active !== false,
-        };
-        avatars.push(item);
-      }
-      adminStore.set("avatars", avatars);
-      adminStore.addAudit(actorEmail, "avatar.upsert", "profiles_devices", item);
-      return reply.send({ ok: true, data: item });
-    }
-
-    case "admin_device_revoke":
-    case "device_revoke": {
-      const { id } = payload;
-      adminStore.addAudit(actorEmail, "device.revoke", "profiles_devices", { id });
-      return reply.send({ ok: true, data: { id, status: "revoked" } });
-    }
-
-    case "devices_signOutAll": {
-      adminStore.addAudit(actorEmail, "devices.sign_out_all", "profiles_devices", payload);
-      return reply.send({ ok: true, data: { revoked: 2 } });
-    }
-
-    case "devices_listMine": {
-      return reply.send({
-        ok: true,
-        data: {
-          items: [
-            { id: "dev_current", device_name: "Current Web Session", device_type: "browser", status: "active", is_current: true, last_seen_at: new Date().toISOString() },
-          ],
-          total: 1,
-        },
-      });
-    }
-
     /* ==========================================
      * 4. MONETISATION: COUPONS, CAMPAIGNS, REFUNDS
      * ========================================== */
@@ -569,29 +560,6 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
       return reply.send({ ok: true, data: item });
     }
 
-    case "subscription_adminCancel": {
-      const { subscription_id, immediately, reason } = payload;
-      await prisma.subscription.update({
-        where: { id: subscription_id },
-        data: { status: immediately ? "canceled" : "cancel_at_period_end" },
-      }).catch(() => null);
-      adminStore.addAudit(actorEmail, "subscription.admin_cancel", "subscriptions", { subscription_id, immediately, reason });
-      return reply.send({ ok: true, data: { subscription_id, status: immediately ? "canceled" : "cancel_at_period_end" } });
-    }
-
-    case "subscription_adminExtend": {
-      const { subscription_id, days } = payload;
-      const sub = await prisma.subscription.findUnique({ where: { id: subscription_id } }).catch(() => null);
-      let currentEnd = sub?.current_period_end ? new Date(sub.current_period_end) : new Date();
-      currentEnd.setDate(currentEnd.getDate() + Number(days || 30));
-      await prisma.subscription.update({
-        where: { id: subscription_id },
-        data: { current_period_end: currentEnd, status: "active" },
-      }).catch(() => null);
-      adminStore.addAudit(actorEmail, "subscription.admin_extend", "subscriptions", { subscription_id, days, new_end: currentEnd });
-      return reply.send({ ok: true, data: { subscription_id, extended_days: days, current_period_end: currentEnd } });
-    }
-
     case "refund_request":
     case "refund_approve":
     case "refund_reject": {
@@ -602,194 +570,45 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
       });
     }
 
-    case "export_create": {
-      const entity = payload.entity_name || "subscribers";
-      let csvContent = "";
-      let filename = `export_${entity}_${Date.now()}.csv`;
-
-      if (entity === "subscribers") {
-        const users = await prisma.user.findMany({ include: { account: true } });
-        csvContent = "User ID,Email,Status,Role,Country,Created At\n" +
-          users.map((u) => `"${u.id}","${u.email}","${u.status}","${u.role}","${u.country || "IN"}","${u.created_at.toISOString()}"`).join("\n");
-      } else if (entity === "titles" || entity === "catalogue") {
-        const titles = await prisma.title.findMany();
-        csvContent = "Title ID,Slug,Original Title,Type,Status,Release Year,Runtime Min\n" +
-          titles.map((t) => `"${t.id}","${t.slug}","${t.original_title}","${t.type}","${t.status}",${t.release_year || ""},${t.runtime_min || ""}`).join("\n");
-      } else {
-        csvContent = "Record ID,Type,Timestamp,Status\n" +
-          `"demo_01","${entity}","${new Date().toISOString()}","completed"\n`;
-      }
-
-      adminStore.addAudit(actorEmail, "export.create", "exports", { entity, filename });
-      return reply.send({ ok: true, data: { filename, csv: csvContent } });
-    }
-
     /* ==========================================
      * 5. ENGAGEMENT & SUPPORT
      * ========================================== */
-    case "support_cannedReplies": {
-      const action = payload.action || "list";
-      const items = [...(adminStore.get("canned_replies") || [])];
-      if (action === "list") {
-        return reply.send({ ok: true, data: { items, total: items.length } });
-      }
-      if (action === "upsert") {
-        let replyItem = payload.id ? items.find((r) => r.id === payload.id) : null;
-        if (replyItem) {
-          Object.assign(replyItem, payload);
-        } else {
-          replyItem = {
-            id: `cr_${crypto.randomUUID().slice(0, 6)}`,
-            shortcut: payload.shortcut || "reply",
-            title: payload.title || "Quick Response",
-            body: payload.body || "",
-            category: payload.category || "general",
-            is_active: payload.is_active !== false,
-          };
-          items.push(replyItem);
-        }
-        adminStore.set("canned_replies", items);
-        adminStore.addAudit(actorEmail, "canned_replies.upsert", "support", replyItem);
-        return reply.send({ ok: true, data: replyItem });
-      }
-      if (action === "deactivate") {
-        const replyItem = items.find((r) => r.id === payload.id);
-        if (replyItem) replyItem.is_active = false;
-        adminStore.set("canned_replies", items);
-        return reply.send({ ok: true, data: { id: payload.id, is_active: false } });
-      }
-      return reply.send({ ok: true, data: { items } });
-    }
-
-    case "contentRequests_admin": {
-      const action = payload.action || "list";
-      const requests = [...(adminStore.get("content_requests") || [])];
-      if (action === "list") {
-        const formatted = requests.map((r) => ({
-          ...r,
-          requested_title: r.requested_title || r.title,
-          content_type: r.content_type || r.requested_type || "movie",
-          vote_count: r.vote_count ?? r.votes_count ?? 1,
-        }));
-        return reply.send({ ok: true, data: { items: formatted, total: formatted.length } });
-      }
-      if (action === "update") {
-        const item = requests.find((r) => r.id === payload.request_id || r.id === payload.id);
-        if (item) {
-          if (payload.status) item.status = payload.status;
-          if (payload.linked_title_id) item.linked_title_id = payload.linked_title_id;
-        }
-        adminStore.set("content_requests", requests);
-        adminStore.addAudit(actorEmail, "content_requests.update", "content_requests", payload);
-        return reply.send({ ok: true, data: item });
-      }
-      return reply.send({ ok: true, data: { items: requests } });
-    }
-
-    case "content_requests": {
-      const action = payload.action || "mine";
-      const requests = adminStore.get("content_requests") || [];
-      if (action === "create") {
-        const newReq = {
-          id: `cr_${crypto.randomUUID().slice(0, 6)}`,
-          title: payload.title || "Requested Title",
-          requested_type: payload.requested_type || "movie",
-          year: Number(payload.year || 2024),
-          notes: payload.notes || "",
-          votes_count: 1,
-          status: "pending",
-          created_at: new Date().toISOString(),
-        };
-        requests.unshift(newReq);
-        adminStore.set("content_requests", requests);
-        return reply.send({ ok: true, data: newReq });
-      }
-      return reply.send({ ok: true, data: { items: requests } });
-    }
-
-    case "help_admin": {
-      const action = payload.action || "list";
-      const categories = [...(adminStore.get("help_categories") || [])];
-      const articles = [...(adminStore.get("help_articles") || [])];
-
-      if (action === "list") {
-        return reply.send({ ok: true, data: { categories, articles, total: articles.length } });
-      }
-      if (action === "upsert") {
-        let art = payload.id ? articles.find((a) => a.id === payload.id) : null;
-        if (art) {
-          Object.assign(art, payload, { updated_at: new Date().toISOString() });
-        } else {
-          art = {
-            id: `ha_${crypto.randomUUID().slice(0, 6)}`,
-            category_id: payload.category_id || categories[0]?.id,
-            slug: payload.slug || (payload.title || "article").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-            title: payload.title || "Help Article",
-            summary: payload.summary || "",
-            body: payload.body || "",
-            keywords: Array.isArray(payload.keywords) ? payload.keywords : [],
-            helpful_votes: 0,
-            is_published: payload.is_published !== false,
-            updated_at: new Date().toISOString(),
-          };
-          articles.push(art);
-        }
-        adminStore.set("help_articles", articles);
-        adminStore.addAudit(actorEmail, "help_articles.upsert", "help_articles", art);
-        return reply.send({ ok: true, data: art });
-      }
-      if (action === "status") {
-        const art = articles.find((a) => a.id === payload.id);
-        if (art) art.is_published = payload.status === "published";
-        adminStore.set("help_articles", articles);
-        return reply.send({ ok: true, data: art });
-      }
-      if (action === "category_upsert") {
-        let cat = payload.id ? categories.find((c) => c.id === payload.id) : null;
-        if (cat) {
-          Object.assign(cat, payload);
-        } else {
-          cat = {
-            id: `hc_${crypto.randomUUID().slice(0, 6)}`,
-            slug: payload.slug || (payload.name || "cat").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-            name: payload.name || "New Category",
-            description: payload.description || "",
-            sort_order: Number(payload.sort_order || 0),
-            is_published: true,
-          };
-          categories.push(cat);
-        }
-        adminStore.set("help_categories", categories);
-        return reply.send({ ok: true, data: cat });
-      }
-      return reply.send({ ok: true, data: { categories, articles } });
-    }
-
     case "help_home": {
-      const categories = (adminStore.get("help_categories") || []).filter((c) => c.is_published);
-      const articles = (adminStore.get("help_articles") || []).filter((a) => a.is_published);
-      return reply.send({ ok: true, data: { categories, popular_articles: articles.slice(0, 5) } });
+      const articles = publicHelpArticles();
+      const categories = publicHelpCategories().map((category) => ({
+        ...category,
+        article_count: articles.filter((article) => article.category_id === category.id).length,
+      }));
+      return reply.send({ ok: true, data: { categories, popular: articles.slice(0, 5) } });
     }
 
     case "help_search": {
-      const query = String(payload.query || "").toLowerCase();
-      const articles = (adminStore.get("help_articles") || []).filter(
-        (a) => a.is_published && (a.title.toLowerCase().includes(query) || a.summary.toLowerCase().includes(query))
+      const query = String(payload.query || payload.q || "").trim().toLowerCase();
+      const category = payload.category ? publicHelpCategories().find((row) => row.slug === payload.category) : null;
+      if (payload.category && !category) {
+        return reply.status(404).send({ ok: false, error: { code: "not_found", message: "Help topic not found." } });
+      }
+      const items = publicHelpArticles().filter(
+        (article) =>
+          (!category || article.category_id === category.id) &&
+          [article.title, article.summary, article.body].some((text) => String(text || "").toLowerCase().includes(query)),
       );
-      return reply.send({ ok: true, data: { items: articles, total: articles.length } });
+      return reply.send({
+        ok: true,
+        data: { items: items.slice(0, Math.min(Number(payload.limit) || 20, 50)), total: items.length },
+      });
     }
 
     case "help_article": {
-      const article = (adminStore.get("help_articles") || []).find((a) => a.slug === payload.slug || a.id === payload.slug);
-      return reply.send({ ok: true, data: article || null });
-    }
-
-    case "help_vote": {
-      const articles = [...(adminStore.get("help_articles") || [])];
-      const article = articles.find((a) => a.slug === payload.slug || a.id === payload.slug);
-      if (article) article.helpful_votes = (article.helpful_votes || 0) + 1;
-      adminStore.set("help_articles", articles);
-      return reply.send({ ok: true, data: { ok: true, helpful_votes: article?.helpful_votes || 1 } });
+      const article = publicHelpArticles().find((a) => a.slug === payload.slug || a.id === payload.slug);
+      if (!article) {
+        return reply.status(404).send({ ok: false, error: { code: "not_found", message: "Article not found." } });
+      }
+      const category = publicHelpCategories().find((row) => row.id === article.category_id) || null;
+      const related = publicHelpArticles()
+        .filter((row) => row.id !== article.id && row.category_id === article.category_id)
+        .slice(0, 4);
+      return reply.send({ ok: true, data: { ...article, article, category, related } });
     }
 
     case "notificationTemplates": {
@@ -922,88 +741,19 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
       return reply.send({ ok: true, data: { provider_key: payload.provider_key, status: "connected", is_configured: true } });
     }
 
-    case "admin_legal_list": {
-      const items = adminStore.get("legal_documents") || [];
-      return reply.send({ ok: true, data: { items, total: items.length } });
-    }
-
-    case "admin_legal_upsert": {
-      const docs = [...(adminStore.get("legal_documents") || [])];
-      let doc = payload.id ? docs.find((d) => d.id === payload.id) : null;
-      if (doc) {
-        Object.assign(doc, payload);
-      } else {
-        doc = {
-          id: `leg_${crypto.randomUUID().slice(0, 6)}`,
-          doc_type: payload.doc_type || "terms_of_service",
-          market: payload.market || "IN",
-          language_code: payload.language_code || "en",
-          version: payload.version || "1.0",
-          title: payload.title || "Legal Document",
-          body: payload.body || "",
-          published_at: null,
-          is_published: false,
-        };
-        docs.push(doc);
-      }
-      adminStore.set("legal_documents", docs);
-      adminStore.addAudit(actorEmail, "legal.upsert", "settings", doc);
-      return reply.send({ ok: true, data: doc });
-    }
-
-    case "admin_legal_publish": {
-      const docs = [...(adminStore.get("legal_documents") || [])];
-      const doc = docs.find((d) => d.id === payload.id);
-      if (doc) {
-        doc.is_published = true;
-        doc.published_at = new Date().toISOString();
-      }
-      adminStore.set("legal_documents", docs);
-      adminStore.addAudit(actorEmail, "legal.publish", "settings", { id: payload.id });
-      return reply.send({ ok: true, data: doc });
-    }
-
     case "legal_getDocument": {
       const docs = adminStore.get("legal_documents") || [];
-      const doc = docs.find((d) => d.doc_type === payload.doc_type && d.is_published) || docs[0];
-      return reply.send({ ok: true, data: doc || null });
-    }
-
-    case "admin_dataRequests_list":
-    case "dataRequests_listMine": {
-      const items = adminStore.get("data_requests") || [];
-      return reply.send({ ok: true, data: { items, total: items.length } });
-    }
-
-    case "admin_dataRequest_update": {
-      const requests = [...(adminStore.get("data_requests") || [])];
-      const item = requests.find((r) => r.id === payload.id);
-      if (item) {
-        if (payload.status) item.status = payload.status;
-        if (payload.note) item.note = payload.note;
-        item.handled_by = payload.handled_by || actorEmail;
-        if (payload.status === "completed") item.completed_at = new Date().toISOString();
+      const market = String(payload.market || "").toUpperCase();
+      const published = docs.filter((d) => d.doc_type === payload.doc_type && d.is_published);
+      // Prefer the reader's market, then the document that applies everywhere.
+      const doc =
+        published.find((d) => market && d.market === market) ||
+        published.find((d) => d.market === "GLOBAL") ||
+        published[0];
+      if (!doc) {
+        return reply.status(404).send({ ok: false, error: { code: "not_found", message: "Document not published" } });
       }
-      adminStore.set("data_requests", requests);
-      adminStore.addAudit(actorEmail, "data_requests.update", "data_requests", item);
-      return reply.send({ ok: true, data: item });
-    }
-
-    case "dataRequest_create": {
-      const requests = [...(adminStore.get("data_requests") || [])];
-      const item = {
-        id: `dr_${crypto.randomUUID().slice(0, 6)}`,
-        account_id: payload.account_id || "acc_user",
-        user_email: actorEmail,
-        request_type: payload.request_type || "access",
-        details: payload.details || "",
-        status: "pending",
-        handled_by: null,
-        created_at: new Date().toISOString(),
-      };
-      requests.unshift(item);
-      adminStore.set("data_requests", requests);
-      return reply.send({ ok: true, data: item });
+      return reply.send({ ok: true, data: doc });
     }
 
     case "devMailbox_list": {
@@ -1050,11 +800,6 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
       adminStore.set("integration_events", events);
       adminStore.addAudit(actorEmail, "integration.replay_event", "integration_events", event);
       return reply.send({ ok: true, data: event });
-    }
-
-    case "audit_list": {
-      const items = adminStore.get("audit_log") || [];
-      return reply.send({ ok: true, data: { items, total: items.length } });
     }
 
     case "i18n_admin": {
@@ -1175,34 +920,15 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
     }
 
     case "account_updateMe": {
-      const userId = request?.user?.id;
-      if (userId) {
-        await prisma.user.update({
-          where: { id: userId },
-          data: {
-            preferred_language: payload.preferred_language || undefined,
-            phone: payload.phone || undefined,
-            country: payload.country || undefined,
-          },
-        }).catch(() => null);
+      const phone = payload.phone === undefined ? undefined : String(payload.phone || "").trim().slice(0, 30) || null;
+      await prisma.user.update({
+        where: { id: request.user.id },
+        data: { preferred_language: payload.preferred_language || undefined, phone },
+      });
+      if (payload.full_name !== undefined) {
+        saveMeta("user_meta", request.user.id, { full_name: String(payload.full_name || "").trim().slice(0, 120) });
       }
       return reply.send({ ok: true, data: { ok: true } });
-    }
-
-    case "consent_listMine": {
-      return reply.send({
-        ok: true,
-        data: {
-          marketing_emails: true,
-          product_updates: true,
-          analytics_cookies: true,
-          updated_at: new Date().toISOString(),
-        },
-      });
-    }
-
-    case "consent_update": {
-      return reply.send({ ok: true, data: { ok: true, updated_at: new Date().toISOString() } });
     }
 
     case "devViewAs_set": {
@@ -1223,8 +949,8 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
     }
 
     case "profile_create": {
-      const accountId = request?.user?.account_id;
-      const account = accountId ? await prisma.account.findUnique({ where: { id: accountId } }) : await prisma.account.findFirst();
+      const owner = await prisma.user.findUnique({ where: { id: request.user.id }, include: { account: true } });
+      const account = owner?.account;
       if (!account) {
         return reply.status(400).send({ ok: false, error: { message: "Account not found" } });
       }
@@ -1234,7 +960,7 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
           name: payload.name || "New Profile",
           avatar_url: payload.avatar_url || "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=160&h=160&fit=crop&crop=face",
           is_kids: Boolean(payload.is_kids),
-          maturity_rating_id: payload.maturity_rating_id || "all",
+          maturity_rating_id: payload.maturity_rating_id || null,
           ui_language: payload.ui_language || "en",
         },
       });
@@ -1261,10 +987,13 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
     }
 
     case "profile_setPin": {
+      if (!/^\d{4}$/.test(String(payload.pin ?? ""))) {
+        return reply.status(400).send({ ok: false, error: { code: "validation", message: "Enter a 4-digit PIN." } });
+      }
       await prisma.profile.update({
         where: { id: payload.id || payload.profile_id },
-        data: { pin_hash: payload.pin || "0000" },
-      }).catch(() => null);
+        data: { pin_hash: await bcrypt.hash(String(payload.pin), 10) },
+      });
       return reply.send({ ok: true, data: { id: payload.id, pin_set: true } });
     }
 
@@ -1277,6 +1006,30 @@ export async function handleAdminFeatureInvoke(functionName, payload, request, r
     }
 
     case "profile_verifyPin": {
+      const profileId = payload.id || payload.profile_id;
+      const now = Date.now();
+      const attempts = pinAttempts.get(profileId);
+      if (attempts?.lockedUntil > now) {
+        return reply.status(429).send({
+          ok: false,
+          error: {
+            code: "pin_locked",
+            message: "Too many wrong PINs. Try again later.",
+            details: { locked_until: new Date(attempts.lockedUntil).toISOString() },
+          },
+        });
+      }
+      const profile = await prisma.profile.findUnique({ where: { id: profileId }, select: { pin_hash: true } });
+      const stored = profile?.pin_hash;
+      const pin = String(payload.pin ?? "");
+      // PINs saved before hashing was added are still plain digits.
+      const valid = !stored || (stored.startsWith("$2") ? await bcrypt.compare(pin, stored) : stored === pin);
+      if (!valid) {
+        const count = (attempts?.lockedUntil ? 0 : attempts?.count || 0) + 1;
+        pinAttempts.set(profileId, { count, lockedUntil: count >= 5 ? now + 15 * 60_000 : 0 });
+        return reply.status(400).send({ ok: false, error: { code: "validation", message: "That PIN is not correct." } });
+      }
+      pinAttempts.delete(profileId);
       return reply.send({ ok: true, data: { valid: true } });
     }
 

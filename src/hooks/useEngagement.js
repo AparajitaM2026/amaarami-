@@ -2,6 +2,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { engagementService } from "@/services/engagementService";
 import { notificationService } from "@/services/notificationService";
 
+/**
+ * My List, thumbs and reminders belong to a profile. A visitor who taps one is
+ * taken to sign in, a member without a profile to the profile picker.
+ */
+function askForAccount(error) {
+  if (typeof window === "undefined") return;
+  const here = encodeURIComponent(window.location.pathname);
+  if (error?.code === "unauthenticated") window.location.assign(`/login?returnTo=${here}`);
+  else if (error?.details?.reason === "profile_required") window.location.assign(`/profiles?next=${here}`);
+}
+
 export const watchlistKey = (profileId) => ["engagement", "watchlist", profileId];
 export const ratingsKey = (profileId) => ["engagement", "ratings", profileId];
 export const historyKey = (profileId) => ["engagement", "history", profileId];
@@ -19,6 +30,7 @@ export function useWatchlist(profileId, country) {
 
   const mutation = useMutation({
     mutationFn: (titleId) => engagementService.toggleWatchlist({ profileId, titleId, country }),
+    onError: askForAccount,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: watchlistKey(profileId) });
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
@@ -40,6 +52,7 @@ export function useRatings(profileId) {
 
   const mutation = useMutation({
     mutationFn: ({ titleId, value }) => engagementService.setRating({ profileId, titleId, value }),
+    onError: askForAccount,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ratingsKey(profileId) }),
   });
 
@@ -87,6 +100,7 @@ export function useReminders(profileId, country) {
 
   const mutation = useMutation({
     mutationFn: (titleId) => engagementService.toggleReminder({ profileId, titleId, country }),
+    onError: askForAccount,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: remindersKey(profileId) }),
   });
 

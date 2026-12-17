@@ -142,14 +142,11 @@ export function LivePlayerPage({ slug }) {
       // The shared profile context resolves after hydration: deciding "no profile"
       // before it settles is what made this page ask for one that was active.
       if (profileLoading) return;
-      if (!activeProfile?.id) {
-        if (!cancelled) setPlayback({ status: "error", data: null, error: { code: "PROFILE_REQUIRED" } });
-        return;
-      }
+      // Live TV is free for now: guests and profile-less viewers can watch too.
       try {
         const data = await liveService.start({
           slug,
-          profile_id: activeProfile.id,
+          profile_id: activeProfile?.id,
           device_key: getDeviceKey(),
           use_backup: backupTried,
         });

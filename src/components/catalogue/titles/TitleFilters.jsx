@@ -1,5 +1,4 @@
 import { Input, Select } from "@/components/ui/DsFields";
-import { CountryPicker } from "@/components/catalogue/CountryPicker";
 import { CONTENT_STATUS } from "@/domain/enums";
 import { useGenres, useLanguages } from "@/hooks/useCatalogueReference";
 import { t } from "@/i18n";
@@ -64,18 +63,6 @@ export function TitleFilters({ filters, onChange }) {
         />
       </div>
 
-      <details className="rounded-field border border-line bg-surface px-3 py-2">
-        <summary className="cursor-pointer text-[13px] text-ink-muted">
-          {t("catalogue.filters.availability")}
-        </summary>
-        <div className="pt-3">
-          <CountryPicker
-            multiple={false}
-            value={filters.available_in_country}
-            onChange={set("available_in_country")}
-          />
-        </div>
-      </details>
     </div>
   );
 }

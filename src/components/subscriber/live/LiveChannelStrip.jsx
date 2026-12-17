@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { FREE_ACCESS } from "@/config/access";
 import { ContentRow } from "@/components/subscriber/ContentRow";
 import { LiveChannelTile } from "@/components/subscriber/live/LiveChannelTile";
 import { t } from "@/i18n";
@@ -14,7 +15,7 @@ export function LiveChannelStrip({ title, channels = [], currentSlug = "", seeAl
   if (!channels.length) return null;
 
   const open = (item) => {
-    if (item.access && item.access !== "playable") {
+    if (!FREE_ACCESS && item.access && item.access !== "playable") {
       navigate({ to: item.access === "subscribe" ? "/signup" : "/plans" });
       return;
     }

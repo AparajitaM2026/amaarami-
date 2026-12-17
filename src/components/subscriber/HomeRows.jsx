@@ -2,10 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CARD_WIDTH, ContentRow } from "@/components/subscriber/ContentRow";
 import { ContinueWatchingCard } from "@/components/subscriber/ContinueWatchingCard";
-import { LiveChannelStrip } from "@/components/subscriber/live/LiveChannelStrip";
-import { LiveNowCard } from "@/components/subscriber/LiveNowCard";
 import { PosterCard } from "@/components/subscriber/PosterCard";
-import { ShortsRow } from "@/components/subscriber/ShortsRow";
 import { Top10Card } from "@/components/subscriber/Top10Card";
 import { useDiscoveryContext } from "@/hooks/useDiscoveryContext";
 import { historyKey, useRatings, useWatchlist } from "@/hooks/useEngagement";
@@ -81,6 +78,8 @@ export function HomeRows({ rows = [] }) {
                   year={item.year}
                   maturity={item.maturity_code}
                   imageUrl={item.poster_url}
+                backdropUrl={item.backdrop_url}
+                trailerUrl={item.trailer_url}
                   locked={item.is_locked}
                   releaseDate={item.is_upcoming ? item.release_date : ""}
                   inMyList={watchlist.inList(item.title_id)}
@@ -105,6 +104,8 @@ export function HomeRows({ rows = [] }) {
                 year={item.year}
                 maturity={item.maturity_code}
                 imageUrl={item.poster_url}
+                backdropUrl={item.backdrop_url}
+                trailerUrl={item.trailer_url}
                 badge={
                   item.badges?.rank
                     ? `#${item.badges.rank}`

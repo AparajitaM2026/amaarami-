@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Clapperboard, Home, List, Search, User, Zap } from "lucide-react";
+import { Clapperboard, Home, List, Search, Tv, User, Zap } from "lucide-react";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +7,7 @@ const TABS = [
   { to: "/", labelKey: "nav.home", Icon: Home, exact: true },
   { to: "/movies", labelKey: "nav.movies", Icon: Clapperboard },
   { to: "/shorts", labelKey: "nav.shorts", Icon: Zap },
+  { to: "/live", labelKey: "nav.live", Icon: Tv },
   { to: "/search", labelKey: "nav.search", Icon: Search },
   { to: "/my-list", labelKey: "nav.my_list", Icon: List },
   { to: "/profiles", labelKey: "nav.profile", Icon: User },
