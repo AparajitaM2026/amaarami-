@@ -37,7 +37,7 @@ export function AdminLayout({ children }) {
             collapsed ? "w-[72px]" : "w-64",
           )}
         >
-          <AdminSidebar collapsed={collapsed} />
+          <AdminSidebar collapsed={collapsed} className="h-full" />
         </aside>
 
         <main id="main" className="min-w-0 flex-1">
