@@ -39,7 +39,7 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import { FREE_ACCESS } from "@/config/access";
+import { FREE_ACCESS, SELLS_PLANS } from "@/config/access";
 
 /**
  * Sections with nothing behind them while the site is free with ads: selling
@@ -50,8 +50,7 @@ const HIDDEN_WHEN_FREE = new Set([
   "collections",
   "people",
   "rights",
-  "plans",
-  "transactions",
+  ...(SELLS_PLANS ? [] : ["plans", "transactions"]),
   "invoices",
   "refunds",
   "coupons",

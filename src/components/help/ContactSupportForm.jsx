@@ -7,7 +7,7 @@ import { adapter } from "@/api/adapter";
 import { useAuth } from "@/lib/AuthContext";
 import { useCreateTicket } from "@/hooks/useSupport";
 import { useHelpSearch } from "@/hooks/useHelp";
-import { FREE_ACCESS } from "@/config/access";
+import { SELLS_PLANS } from "@/config/access";
 import { t } from "@/i18n";
 
 const MAX_ATTACHMENTS = 3;
@@ -15,7 +15,7 @@ const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 5 * 1024 * 1024;
 
 const CATEGORIES = [
-  ...(FREE_ACCESS ? [] : [{ value: "billing", label: t("help.category.billing") }]),
+  ...(!SELLS_PLANS ? [] : [{ value: "billing", label: t("help.category.billing") }]),
   { value: "playback", label: t("help.category.playback") },
   { value: "account", label: t("help.category.account") },
   { value: "content", label: t("help.category.content") },

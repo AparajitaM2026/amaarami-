@@ -409,7 +409,9 @@ export const accountHandlers = {
     ]);
     const titleNames = new Map(titles.map((row) => [row.id, row.original_title]));
     const channelNames = new Map(channels.map((row) => [row.id, row.name]));
-    const joinedByDay = Map.groupBy(joined, (row) => dayKey(row.created_at));
+    // A plain count, not Map.groupBy: the server may run a Node version without it.
+    const joinedByDay = new Map();
+    for (const row of joined) joinedByDay.set(dayKey(row.created_at), (joinedByDay.get(dayKey(row.created_at)) || 0) + 1);
     const today = period.at(-1);
     const active = channels.filter((row) => row.is_active);
     const sum = (key) => period.reduce((total, row) => total + row[key], 0);
@@ -435,7 +437,7 @@ export const accountHandlers = {
       },
       series: {
         plays: period.map((row) => ({ day: row.day, value: row.plays + row.live_plays })),
-        new_viewers: period.map((row) => ({ day: row.day, value: joinedByDay.get(row.day)?.length || 0 })),
+        new_viewers: period.map((row) => ({ day: row.day, value: joinedByDay.get(row.day) || 0 })),
       },
       top_titles: top("titles", titleNames),
       top_channels: top("channels", channelNames),

@@ -1,6 +1,0 @@
-src/components/admin/shorts/CheckList.jsx
-src/components/admin/shorts/ShortAnalyticsPanel.jsx
-src/components/admin/shorts/ShortCtaSection.jsx
-src/components/admin/shorts/ShortRightsSection.jsx
-src/components/admin/shorts/ShortTypeSelector.jsx
-src/hooks/useMyDevices.js

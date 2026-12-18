@@ -1,18 +1,31 @@
-# Cookie, SDK and Ad-Tracking Policy
+# Cookie and Ad-Tracking Policy
 
-We use cookies on the web and SDKs and device identifiers in apps. Only strictly necessary ones run without your consent. You choose the rest on the first visit and can change your choice at any time under Cookie Settings in the footer or Account > Privacy.
+This policy explains the cookies and similar storage (such as your browser's local storage) that Amaar Ami uses, and the cookies that Google places when it shows ads on our website.
 
-| Category | What it does | Examples | Default |
+| Category | What it does | Who sets it | When it is used |
 | --- | --- | --- | --- |
-| Strictly necessary | Login, security, playback, DRM licence, stream limits, consent record, fraud prevention, Free-tier ad delivery and frequency capping | Session cookie, auth token, player SDK, DRM licence request | Always on |
-| Functional | Remembers language, subtitle and audio choices, last profile | Preference cookies | Off until accepted |
-| Analytics | Measures app performance and feature use in aggregate | [Analytics provider] | Off until accepted |
-| Advertising measurement | Counts impressions, completions and clicks for advertiser reports, without building a profile | Ad server measurement pixels/beacons | On for Free tier (contextual only) |
-| Personalised advertising | Builds interest segments from viewing and ad interaction to choose ads | Advertising ID (IDFA/GAID), ad partner cookies | **Off until you opt in**; never on Kids profiles or for users under 18 |
+| Strictly necessary | Keeps you signed in, keeps the Service secure, plays videos, and remembers your active profile | Amaar Ami | Always; the Service cannot work without it |
+| Preferences | Remembers your language and similar settings | Amaar Ami | Always; it stays on your device |
+| Advertising | Shows ads, limits how often you see the same ad, measures ads and prevents ad fraud. It may also choose ads based on your visits to our site and other sites | Google (Google AdSense) and its advertising partners | Only when we show ads: see "Who sees ads" below |
 
-**Rules we follow**
+We do not use any third-party analytics cookies. We count views, watch time and similar figures on our own servers, to run and improve the Service.
 
-- “Accept all” and “Reject all” are shown equally prominently. Rejecting is as easy as accepting.
-- On iOS, we ask Apple’s App Tracking Transparency permission before using the IDFA. On Android, we respect the user’s ad-ID settings.
-- Consent is recorded with date, version and choices, and re-requested every [12] months or when the categories change.
-- We list each third-party provider and its privacy link in the Cookie Settings panel.
+## Who sees ads
+
+1. Ads are shown to visitors who are not signed in, and to signed-in members who do not have ad-free access.
+2. Members with ad-free access (a paid plan, or ad-free access we have given) see no ads from us, and we do not load Google's ad code for them.
+3. Kids profiles never see ads, and we do not load Google's ad code for them.
+
+## Google's advertising cookies
+
+1. Third-party vendors, including Google, use cookies to serve ads based on your previous visits to our website or other websites.
+2. Google's advertising cookies let Google and its partners show you ads based on your visits to our site and/or other sites on the internet.
+3. You can turn off personalised advertising in [Google's Ads Settings](https://adssettings.google.com). You can also opt out of some third-party vendors' cookies for personalised advertising at [www.aboutads.info](https://www.aboutads.info/choices/).
+4. Learn [how Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites).
+5. If you are in the European Economic Area, the United Kingdom or Switzerland, a consent message asks you to choose before advertising cookies are used, and you can change your choice later.
+
+## Controlling cookies
+
+You can block or delete cookies in your browser settings. If you block strictly necessary cookies, you may not be able to sign in or play videos. Blocking advertising cookies does not remove ads, but the ads you see will be less relevant.
+
+For more on how we use personal data, see our Privacy Policy.

@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import { defaultLegalDocuments } from "../legal/index.js";
+import { defaultLegalDocuments, upgradeLegalDocuments } from "../legal/index.js";
 import { CANNED_REPLIES, HELP_ARTICLES, HELP_CATEGORIES, replaceDemoRows } from "./supportContent.js";
 
 // ADMIN_STORE_FILE can keep the live data outside the code folder.
@@ -407,7 +407,9 @@ class AdminStore {
             this.data[key] = value;
           }
         }
-        if (replaceDemoRows(this.data)) this.save();
+        const demoReplaced = replaceDemoRows(this.data);
+        const legalUpdated = upgradeLegalDocuments(this.data);
+        if (demoReplaced || legalUpdated) this.save();
       } else {
         this.data = JSON.parse(JSON.stringify(DEFAULT_STORE));
         this.save();

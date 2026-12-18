@@ -24,6 +24,8 @@ export default defineConfig({
       },
     },
   },
+  // The live site runs "vite preview" behind nginx, which refuses host names it does not know.
+  preview: { allowedHosts: [".amaarami.com"] },
   optimizeDeps: { include: PREBUNDLE },
   environments: {
     ssr: {

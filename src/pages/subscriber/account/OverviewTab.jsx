@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useActiveProfile } from "@/components/profile/ActiveProfileContext";
 import { Skeleton } from "@/components/ui/DsSkeleton";
 import { InfoRow as Row } from "@/components/account/InfoRow";
@@ -47,7 +48,14 @@ export function OverviewTab() {
               ? t("account.overview.ads_off", {
                   date: formatLocal(accountDetails.ad_free_until, { dateStyle: "long", timeStyle: null }),
                 })
-              : t("account.overview.ads_on")
+              : (
+                  <>
+                    {t("account.overview.ads_on")} ·{" "}
+                    <Link to="/plans" className="text-brand underline underline-offset-2">
+                      {t("account.overview.go_ad_free")}
+                    </Link>
+                  </>
+                )
           }
         />
         <Row

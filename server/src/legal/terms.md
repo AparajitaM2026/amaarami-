@@ -17,13 +17,13 @@ Your country is the country of your billing address or payment method if you hol
 
 1. You must be at least 18 years old, or the age of majority where you live, to create an account and to buy a Paid plan. Children may use the Service only through a profile that a parent or guardian creates and controls.
 2. You must give accurate registration details and keep them current. You are responsible for all activity on your account and for keeping your password confidential.
-3. One account belongs to one household. You may create up to [X] profiles under it, including Kids profiles.
+3. One account belongs to one household. You may create up to 5 profiles under it, including Kids profiles.
 4. Tell us at once at info@ottsol.com if you suspect unauthorised use of your account.
 
 ## 1.2 The Service and plans
 
-1. **Free tier.** A registered account gives you access to the catalogue free of charge, supported by advertising. Ads will play before, during and around content, as described in our Advertising Policy. You cannot turn ads off on the Free tier.
-2. **Paid plans.** A Paid plan removes ads from on-demand content and may add higher video quality, more simultaneous streams, more devices and downloads. Features for each plan are shown on the Plans page at the time you subscribe. Paid plans are governed also by the Subscription, Billing and Auto-Renewal Terms.
+1. **Free tier.** A registered account gives you access to the catalogue free of charge, supported by display ads on our website, as described in our Advertising Policy. You cannot turn ads off on the Free tier.
+2. **Paid plans.** A Paid plan is a one-time payment that removes ads from our website for 1 month or 1 year. It does not renew automatically. Prices and features are shown on the Plans page before you pay. Paid plans are governed also by the Payment and Ad-Free Plan Terms and the Cancellation and Refund Policy.
 3. **Live TV.** Live channels are provided under agreements with third-party channel owners. Live channels may carry the broadcaster’s own advertising even on Paid plans. Channel line-ups, schedules and availability may change or end without notice when those agreements change.
 4. **Shorts.** Short-format videos are curated and published by us. They are subject to the same licence and rules as other content.
 5. **Catalogue changes.** Titles are licensed from rights holders for limited periods and territories. We may add, remove or restrict titles at any time. Availability may differ by country, and some content may be unavailable where you are.
@@ -68,7 +68,7 @@ To the maximum extent permitted by law, the Service is provided “as is” and 
 
 ## 1.10 Limitation of liability
 
-To the maximum extent permitted by law, we are not liable for indirect, incidental, special or consequential losses, or loss of data, profit or goodwill. Our total liability for any claim relating to the Service is limited to the amount you paid us in the 12 months before the claim, or USD [X] if you paid nothing. These limits do not apply to liability that cannot be limited by law, such as for fraud or death or personal injury caused by negligence.
+To the maximum extent permitted by law, we are not liable for indirect, incidental, special or consequential losses, or loss of data, profit or goodwill. Our total liability for any claim relating to the Service is limited to the amount you paid us in the 12 months before the claim, or USD 100 (or the equivalent in your currency) if you paid nothing. These limits do not apply to liability that cannot be limited by law, such as for fraud or death or personal injury caused by negligence.
 
 ## 1.11 Indemnity
 
@@ -76,7 +76,7 @@ You agree to indemnify us against claims, losses and costs arising from your bre
 
 ## 1.12 Changes to these Terms
 
-We may update these Terms. We will notify you by email or in-app at least [30] days before material changes take effect. If you continue to use the Service after the effective date, you accept the updated Terms. If you do not agree, you may cancel before that date.
+We may update these Terms. We will notify you by email or in-app at least 30 days before material changes take effect. If you continue to use the Service after the effective date, you accept the updated Terms. If you do not agree, you may cancel before that date.
 
 ## 1.13 Governing law and disputes
 

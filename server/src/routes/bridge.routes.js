@@ -7,6 +7,7 @@ import { adFreeUntil } from "../lib/membership.js";
 import { runHandler } from "../lib/handlers.js";
 import { accountHandlers, recordSignupConsents } from "./accounts.admin.js";
 import { membershipHandlers } from "./membership.admin.js";
+import { paymentHandlers, paymentOptions } from "../lib/payments.js";
 import { catalogueHandlers, publishedShortLinks } from "./catalogue.admin.js";
 import { supportHandlers } from "./support.functions.js";
 import { creditNames, titleCredits } from "../lib/credits.js";
@@ -80,7 +81,7 @@ for (const mod of ALL_MODULES) {
 }
 
 /** Functions with their own file, by name. */
-const HANDLERS = { ...catalogueHandlers, ...accountHandlers, ...supportHandlers, ...membershipHandlers };
+const HANDLERS = { ...catalogueHandlers, ...accountHandlers, ...supportHandlers, ...membershipHandlers, ...paymentHandlers };
 
 /** A profile as the app may see it: whether a PIN is set, never the PIN. */
 const publicProfile = ({ pin_hash, ...profile }) => ({ ...profile, pin_set: Boolean(pin_hash) });
@@ -296,6 +297,9 @@ export async function bridgeRoutes(fastify, options) {
             data: {
               market_code: marketCode,
               currency,
+              // One-time payments for a month or a year: no trials, nothing renews by itself.
+              payments: paymentOptions(currency),
+              trial_available: false,
               tax_note: {
                 tax_name: matchedTax.name || "GST",
                 rate_bps: Math.round(Number(matchedTax.rate_percent || 18) * 100),
@@ -328,7 +332,7 @@ export async function bridgeRoutes(fastify, options) {
                     currency: pr.currency || currency,
                     period: pr.interval === "month" ? "monthly" : pr.interval === "year" ? "annual" : pr.interval,
                     amount_minor: Math.round(Number(pr.price_amount) * 100),
-                    trial_days: pr.interval === "month" ? 7 : 0,
+                    trial_days: 0,
                     is_active: pr.is_active !== false,
                   })),
                 };
@@ -514,31 +518,6 @@ export async function bridgeRoutes(fastify, options) {
               code: cleanCode,
               reason_code: "invalid_code",
               reason: "This coupon is invalid or has expired",
-            },
-          });
-        }
-
-        case "checkout_create": {
-          const { plan_price_id, coupon_code } = payload;
-          const price = await prisma.planPrice.findUnique({
-            where: { id: plan_price_id },
-            include: { plan: true },
-          });
-          if (!price) {
-            return reply.status(404).send({ ok: false, error: { message: "Price not found" } });
-          }
-          const checkoutId = `chk_${Date.now()}`;
-          return reply.send({
-            ok: true,
-            data: {
-              checkout_id: checkoutId,
-              checkout_url: `/dev/pay/${checkoutId}?price=${price.id}${coupon_code ? `&coupon=${coupon_code}` : ""}`,
-              plan_name: price.plan.name,
-              period: price.interval === "month" ? "monthly" : price.interval === "year" ? "annual" : price.interval,
-              amount_minor: Math.round(Number(price.price_amount) * 100),
-              currency: price.currency,
-              trial: false,
-              trial_days: 0,
             },
           });
         }

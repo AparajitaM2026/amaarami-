@@ -13,6 +13,7 @@ import { shortsRoutes } from "./routes/shorts.routes.js";
 import { liveRoutes, watchlistRoutes, systemRoutes } from "./routes/live.routes.js";
 import { fileRoutes } from "./routes/files.routes.js";
 import { bridgeRoutes } from "./routes/bridge.routes.js";
+import { paymentsRoutes } from "./routes/payments.routes.js";
 import { startScheduler } from "./lib/cron.js";
 
 dotenv.config();
@@ -49,6 +50,7 @@ await fastify.register(liveRoutes);
 await fastify.register(watchlistRoutes);
 await fastify.register(fileRoutes);
 await fastify.register(bridgeRoutes);
+await fastify.register(paymentsRoutes);
 
 const PORT = Number(process.env.PORT) || 4000;
 const HOST = "0.0.0.0";

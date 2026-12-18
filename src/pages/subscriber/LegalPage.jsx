@@ -7,7 +7,7 @@ import { EmptyState, ErrorState } from "@/components/ui/States";
 import { useCountry } from "@/hooks/useCountry";
 import { useLegalDocument } from "@/hooks/useLegalDocuments";
 import { formatLocal } from "@/domain/dates";
-import { FREE_ACCESS } from "@/config/access";
+import { SELLS_PLANS } from "@/config/access";
 import { LEGAL_DOC_TYPE } from "@/domain/enums";
 import { t } from "@/i18n";
 
@@ -95,7 +95,7 @@ export function LegalPage({ docType }) {
           {t("legal.other_policies")}
         </h2>
         <ul className="mt-4 flex flex-wrap gap-2">
-          {LEGAL_DOC_TYPE.filter((type) => type !== docType && !(FREE_ACCESS && PAID_ONLY.has(type))).map((type) => (
+          {LEGAL_DOC_TYPE.filter((type) => type !== docType && !(!SELLS_PLANS && PAID_ONLY.has(type))).map((type) => (
             <li key={type}>
               <Link
                 to="/legal/$docType"

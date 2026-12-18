@@ -1,4 +1,4 @@
-import { Check, Monitor, Smartphone, Users } from "lucide-react";
+import { Check, Monitor, Smartphone, Users, Ban } from "lucide-react";
 import { Button } from "@/components/ui/DsButton";
 import { PlanPriceBlock } from "@/components/billing/PlanPriceBlock";
 import { planCta } from "@/domain/planCta";
@@ -22,6 +22,7 @@ export function PlanCard({
   isCurrent,
   isSubscriber = false,
   trialAvailable = true,
+  canBuy = true,
   onChoose,
 }) {
   const cta = planCta({
@@ -64,6 +65,12 @@ export function PlanCard({
       )}
 
       <ul className="mt-5 space-y-2.5 text-sm text-ink-muted">
+        {plan.has_ads === false ? (
+          <li className="flex items-center gap-2 font-medium text-ink">
+            <Ban className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            {t("billing.no_ads")}
+          </li>
+        ) : null}
         <li className="flex items-center gap-2">
           <Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
           {t(QUALITY_KEYS[plan.max_quality] ?? "billing.quality_hd")} {t("billing.video_quality").toLowerCase()}
@@ -86,7 +93,7 @@ export function PlanCard({
         <Button
           className="w-full"
           variant={isCurrent ? "secondary" : "primary"}
-          disabled={cta.disabled}
+          disabled={cta.disabled || !canBuy}
           onClick={onChoose}
         >
           {cta.label}

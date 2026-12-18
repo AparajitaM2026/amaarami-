@@ -16,8 +16,8 @@ Send notices to: Copyright Officer, OTT Arabia FZ-LLC, FDCW1097 Compass Building
 
 | Step | Timeline |
 | --- | --- |
-| Acknowledge receipt | Within [24–48] hours |
-| Check our licence records; geo-block or disable the item if the claim appears valid | Within [36–72] hours of a complete notice |
+| Acknowledge receipt | Within 48 hours |
+| Check our licence records; geo-block or disable the item if the claim appears valid | Within 72 hours of a complete notice |
 | Notify the licensor who supplied the content | Same time as action |
 | Final decision and reply to the claimant | Within 15 days |
 | Restore content if the licensor provides valid counter-evidence | After notice to the claimant |

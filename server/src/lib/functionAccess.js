@@ -53,6 +53,8 @@ const PUBLIC_FUNCTIONS = new Set([
 const MEMBER_FUNCTIONS = new Set([
   "account_updateMe",
   "billing_history",
+  "checkout_confirm",
+  "checkout_create",
   "consent_listMine",
   "consent_update",
   "content_requests",

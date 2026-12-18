@@ -1,4 +1,4 @@
-import { FREE_ACCESS } from "@/config/access";
+import { SELLS_PLANS } from "@/config/access";
 import { t } from "@/i18n";
 
 /** The ticket vocabulary, shared by the inbox, the detail page and the tab. */
@@ -11,7 +11,7 @@ export const TICKET_STATUSES = Object.freeze([
 ]);
 export const TICKET_PRIORITIES = Object.freeze(["low", "normal", "high", "urgent"]);
 export const TICKET_CATEGORIES = Object.freeze([
-  ...(FREE_ACCESS ? [] : ["billing"]),
+  ...(!SELLS_PLANS ? [] : ["billing"]),
   "playback",
   "account",
   "content",

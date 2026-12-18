@@ -45,14 +45,15 @@ fi
 trap - ERR
 
 echo "5/5 Restart"
-pm2 restart amaarami-api amaarami-web --update-env
+pm2 restart amaarami-api amaarami-web
 for _ in $(seq 1 20); do
-  if curl -fsS http://127.0.0.1:4000/api/v1/system/health >/dev/null 2>&1; then
+  if curl -fsS http://127.0.0.1:4000/api/v1/system/health >/dev/null 2>&1 &&
+    curl -fsS -H "Host: amaarami.com" http://127.0.0.1:3000/ >/dev/null 2>&1; then
     echo "DONE. Open https://amaarami.com and https://amaarami.com/ads.txt"
     exit 0
   fi
   sleep 2
 done
-echo "The backend does not answer. See: pm2 logs amaarami-api --lines 50"
+echo "The site does not answer. See: pm2 logs --lines 50"
 echo "To go back: bash $HERE/undo.sh"
 exit 1

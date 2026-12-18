@@ -39,7 +39,29 @@ sirf purane demo help articles ki jagah naye aa jaate hain.
 
 Admin panel > Ad-free access > "Give ad-free access". Yahin se din badha ya band kar sakte ho.
 
-Online payment abhi nahi juda hai, isliye viewers ko plan kharidne ka button nahi dikhta.
+## Online payment (Razorpay + Stripe)
+
+Plans page par Free plan (ads ke saath) aur 3 paid plans dikhte hain. Paid plan ek baar ka payment hai: 1 mahina (30 din) ya 1 saal (365 din) bina ads. Apne aap renew nahi hota.
+
+Jab tak keys nahi daalte, "Go ad-free" button band rehta hai aur page par likha aata hai "Online payment is opening soon". Site baaki sab theek chalti hai.
+
+Keys sirf server par `~/amaarami/server/.env` (ya jahan API ki .env hai) mein khud daalna, chat mein kabhi nahi:
+
+```
+RAZORPAY_KEY_ID=rzp_live_...
+RAZORPAY_KEY_SECRET=...
+RAZORPAY_WEBHOOK_SECRET=...      # Razorpay webhook banate waqt jo secret rakha
+STRIPE_SECRET_KEY=sk_live_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+SITE_URL=https://amaarami.com
+```
+
+Phir `pm2 restart amaarami-api --update-env`.
+
+- Rupee (INR) wale payment Razorpay se, baaki currency Stripe se. Ek hi ho to sab usi se.
+- Razorpay dashboard: Payment capture "Automatic" rakhna. Webhook URL `https://amaarami.com/api/v1/payments/razorpay/webhook`, events `payment.captured` aur `order.paid`.
+- Stripe dashboard: Webhook URL `https://amaarami.com/api/v1/payments/stripe/webhook`, event `checkout.session.completed`.
+- Pehle test keys (`rzp_test_`, `sk_test_`) se ek payment karke dekhna, phir live keys.
 
 ## Wapas purana version
 

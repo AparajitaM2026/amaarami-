@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
-import { FREE_ACCESS } from "@/config/access";
+import { SELLS_PLANS } from "@/config/access";
 import { brand } from "@/config/brand";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { t } from "@/i18n";
@@ -8,7 +8,7 @@ import { t } from "@/i18n";
 const LEGAL_LINKS = [
   { to: "/legal/terms", labelKey: "footer.terms" },
   { to: "/legal/privacy", labelKey: "footer.privacy" },
-  ...(FREE_ACCESS
+  ...(!SELLS_PLANS
     ? []
     : [
         { to: "/legal/billing", labelKey: "footer.billing" },

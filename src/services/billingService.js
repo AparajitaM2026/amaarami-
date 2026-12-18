@@ -10,9 +10,14 @@ export const billingService = {
     return adapter.functions.invoke("plans_listForMe", { country });
   },
 
-  /** → the pending checkout and its simulated URL; the code is re-validated server-side */
-  createCheckout(plan_price_id, coupon_code = "") {
-    return adapter.functions.invoke("checkout_create", { plan_price_id, coupon_code });
+  /** → a Razorpay order to open on the page, or a Stripe page to go to */
+  createCheckout(plan_price_id) {
+    return adapter.functions.invoke("checkout_create", { plan_price_id });
+  },
+
+  /** → { status, ad_free_until } once the provider says the payment is complete */
+  confirmCheckout(payload) {
+    return adapter.functions.invoke("checkout_confirm", payload);
   },
 
   /** → { valid, reason_code, discount_minor, total_minor, tax_minor, … } */

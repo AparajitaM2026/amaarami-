@@ -67,7 +67,8 @@
     "search": "Search",
     "profile": "Profile",
     "shorts": "Shorts",
-    "live": "Live TV"
+    "live": "Live TV",
+    "go_ad_free": "Go ad-free"
   },
   "footer": {
     "help": "Help",
@@ -78,7 +79,7 @@
     "cookies": "Cookie Policy",
     "contact": "Contact",
     "copyright": "© {year} {app_name}. All rights reserved.",
-    "billing": "Billing Terms",
+    "billing": "Payment Terms",
     "advertising": "Advertising Policy",
     "content": "Parental Controls",
     "legal_heading": "Legal",
@@ -141,7 +142,7 @@
     },
     "plans": {
       "title": "Plans",
-      "subtitle": "Pick a plan. Cancel anytime."
+      "subtitle": "Watch every film free with ads, or pay once for a month or a year without ads."
     },
     "help": {
       "title": "Help",
@@ -360,7 +361,8 @@
       "used_of": "{used} of {max}",
       "ads": "Advertising",
       "ads_off": "No ads until {date}",
-      "ads_on": "Free, with ads"
+      "ads_on": "Free, with ads",
+      "go_ad_free": "Go ad-free"
     },
     "devices": {
       "subtitle": "Every device signed in to this account.",
@@ -423,10 +425,10 @@
     "published": "Published {date}",
     "types": {
       "terms": "Terms of Use",
-      "billing": "Subscription, Billing and Auto-Renewal Terms",
+      "billing": "Payment and Ad-Free Plan Terms",
       "refund": "Cancellation and Refund Policy",
       "privacy": "Privacy Policy",
-      "cookies": "Cookie, SDK and Ad-Tracking Policy",
+      "cookies": "Cookie and Ad-Tracking Policy",
       "advertising": "Advertising Policy",
       "content": "Content Classification and Parental Controls Policy",
       "copyright": "Copyright and Content Takedown Policy",
@@ -1733,7 +1735,7 @@
     "market_prices_missing_staff": "No prices set for market {market} – add them in Admin → Plans & Prices",
     "market_prices_missing": "Plans are not available in your region yet",
     "start_trial": "Start free trial",
-    "choose_plan": "Choose plan",
+    "choose_plan": "Go ad-free",
     "current_plan": "Current plan",
     "your_plan": "Your plan",
     "switch_plan": "Switch to this plan",
@@ -1788,7 +1790,7 @@
     },
     "checkout": {
       "title": "Checkout",
-      "subtitle": "Review your plan before paying",
+      "subtitle": "Check your order before you pay",
       "summary": "Order summary",
       "plan": "Plan",
       "period": "Billing period",
@@ -1807,7 +1809,16 @@
       "promo_placeholder": "Enter code",
       "promo_apply": "Apply",
       "promo_remove": "Remove",
-      "discount": "{code} discount"
+      "discount": "{code} discount",
+      "ad_free_for": "No ads for",
+      "length": {
+        "monthly": "1 month (30 days)",
+        "annual": "1 year (365 days)"
+      },
+      "one_time": "This is a one-time payment. It does not renew automatically. If you already have ad-free time left, the new period starts after it.",
+      "terms_before": "I agree to the",
+      "terms_and": "and the",
+      "pay": "Pay {amount}"
     },
     "discount": {
       "every_payment": "every payment",
@@ -1827,16 +1838,20 @@
       "pending_note": "Leaving it pending keeps the charge waiting in your billing history."
     },
     "success": {
-      "title": "You're all set",
-      "body": "Your subscription is ready. Press play.",
+      "title": "Payment received",
+      "body": "Your ad-free period has started. Enjoy watching.",
       "next_charge": "Next billing date: {date}",
       "trial_note": "Your trial ends on {date}.",
       "go_home": "Start watching",
-      "view_billing": "Go to billing"
+      "view_billing": "Go to billing",
+      "checking": "Checking your payment…",
+      "not_confirmed": "We could not confirm the payment yet",
+      "not_confirmed_help": "If money was taken, your ad-free period will start shortly. If it does not, contact us with the payment receipt.",
+      "contact": "Contact support"
     },
     "failed": {
       "title": "Payment failed",
-      "body": "Nothing was charged. You can try again with another simulated method.",
+      "body": "The payment did not go through, or it was cancelled. If money was taken, it will be returned by your bank or contact us.",
       "retry": "Try again"
     },
     "tab": {
@@ -1915,6 +1930,20 @@
       "already_subscribed": "You already have a subscription.",
       "no_method": "Add a payment method first.",
       "subscription_required": "Choose a plan to start watching."
+    },
+    "no_ads": "No ads",
+    "ad_free_until": "You have no ads until {date}. Buying again adds the new period after this date.",
+    "payments_soon": "Online payment is opening soon. Until then, every film stays free to watch with ads.",
+    "pay_unavailable": "The payment window could not open. Check your connection and try again.",
+    "one_time_note": "Paid plans are a one-time payment for the period you choose. Nothing renews by itself, so you are never charged again unless you buy again.",
+    "free_plan": {
+      "name": "Free",
+      "description": "Every film, series and Short, with ads.",
+      "forever": "always",
+      "all_titles": "The whole catalogue",
+      "with_ads": "With ads",
+      "watch": "Watch now",
+      "sign_up": "Sign up free"
     }
   },
   "monetisation": {

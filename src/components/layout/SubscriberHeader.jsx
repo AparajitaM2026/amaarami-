@@ -15,7 +15,8 @@ import { NotificationBell } from "@/components/subscriber/NotificationBell";
 import { CountrySwitcher } from "@/components/dev/CountrySwitcher";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { usePwa } from "@/components/pwa/PwaProvider";
-import { FREE_ACCESS } from "@/config/access";
+import { FREE_ACCESS, SELLS_PLANS } from "@/config/access";
+import { useMyAccount } from "@/hooks/useMyAccount";
 import { useActiveProfile } from "@/components/profile/ActiveProfileContext";
 import { brand } from "@/config/brand";
 import { BrandLogo } from "@/components/layout/BrandLogo";
@@ -68,6 +69,9 @@ export function SubscriberHeader() {
   const { canInstall, install } = usePwa();
   const isKids = Boolean(activeProfile?.is_kids);
   const signedIn = !isLoadingAuth && isAuthenticated;
+  const account = useMyAccount({ enabled: signedIn });
+  // Kids profiles and viewers who already have no ads are not offered a plan.
+  const offerPlans = SELLS_PLANS && !isKids && !isLoadingAuth && !(signedIn && (account.isPending || account.data?.ad_free_until));
 
   const choose = (profile) => {
     setActiveProfile(profile);
@@ -114,6 +118,14 @@ export function SubscriberHeader() {
         <div className="flex items-center gap-1.5">
           <LanguageSwitcher className="me-0.5 px-2 sm:me-2 sm:px-2.5 [&>span]:hidden sm:[&>span]:inline" />
           {FREE_ACCESS ? null : <CountrySwitcher className="me-0.5 sm:me-2" />}
+          {offerPlans ? (
+            <Link
+              to="/plans"
+              className="me-1 hidden h-9 items-center rounded-full border border-brand/60 px-3.5 text-[13px] font-medium text-brand transition-colors duration-150 hover:bg-brand/10 md:inline-flex"
+            >
+              {t("nav.go_ad_free")}
+            </Link>
+          ) : null}
 
           {!signedIn ? (
             <VisitorActions />

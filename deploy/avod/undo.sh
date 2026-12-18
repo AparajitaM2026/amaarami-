@@ -10,5 +10,5 @@ cd "$APP_DIR"
 tar -tzf "$HERE/files.tgz" | grep -v '/$' | while read -r file; do rm -f "$file"; done
 tar -xzf "$BACKUP" --exclude=./server/.env --exclude=./server/data
 npm run build
-pm2 restart amaarami-api amaarami-web --update-env
+pm2 restart amaarami-api amaarami-web
 echo "The old version is back."

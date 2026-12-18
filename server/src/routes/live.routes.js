@@ -1,5 +1,4 @@
 import { prisma } from "../lib/prisma.js";
-import { FREE_ACCESS } from "../lib/access.js";
 import { findOwnProfile } from "../lib/functionAccess.js";
 import { requireAuth } from "../lib/auth.js";
 
@@ -131,7 +130,9 @@ export async function systemRoutes(fastify, options) {
       "/help",
       "/legal/terms",
       "/legal/privacy",
-      ...(FREE_ACCESS ? [] : ["/legal/billing", "/legal/refund"]),
+      "/plans",
+      "/legal/billing",
+      "/legal/refund",
       "/legal/cookies",
       "/legal/advertising",
       "/legal/content",
