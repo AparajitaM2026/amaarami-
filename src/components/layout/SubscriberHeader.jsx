@@ -46,7 +46,7 @@ function VisitorActions() {
     <div className="flex items-center gap-2">
       <Link
         to="/login"
-        className="hidden rounded-field px-3 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:bg-white/10 sm:inline-flex"
+        className="hidden whitespace-nowrap rounded-field px-3 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:bg-white/10 sm:inline-flex"
       >
         {t("common.sign_in")}
       </Link>
@@ -121,7 +121,7 @@ export function SubscriberHeader() {
           {offerPlans ? (
             <Link
               to="/plans"
-              className="me-1 hidden h-9 items-center rounded-full border border-brand/60 px-3.5 text-[13px] font-medium text-brand transition-colors duration-150 hover:bg-brand/10 md:inline-flex"
+              className="me-1 hidden h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-brand/60 px-3.5 text-[13px] font-medium text-brand transition-colors duration-150 hover:bg-brand/10 xl:inline-flex"
             >
               {t("nav.go_ad_free")}
             </Link>
